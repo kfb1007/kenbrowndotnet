@@ -223,4 +223,6 @@ dist
 **/.impeccable/live/pending-manual-edits.json
 **/.impeccable/live/deferred-svelte-component-accepts.json
 **/.impeccable/live/*.png
+# Engine binary cache (local patch in .claude/skills/impeccable/scripts/impeccable).
+**/.impeccable/engine/
 # impeccable-ignore-end

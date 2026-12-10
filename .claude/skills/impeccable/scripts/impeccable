@@ -111,6 +111,12 @@ manifest="$dir/engine-checksums.txt"
 : "${IMPECCABLE_SKILL_DIR:=$skill_dir}"
 : "${IMPECCABLE_SELF:=$0}"
 export IMPECCABLE_SKILL_DIR IMPECCABLE_SELF
+# kenbrowndotnet local patch: keep the engine download inside this repo
+# (<repo>/.impeccable/engine, gitignored) instead of ~/.impeccable. An
+# IMPECCABLE_HOME set by the caller still wins. Re-apply after an update.
+case $skill_dir in
+  */.claude/skills/impeccable) : "${IMPECCABLE_HOME:=${skill_dir%/.claude/skills/impeccable}/.impeccable/engine}"; export IMPECCABLE_HOME ;;
+esac
 
 if [ -n "${IMPECCABLE_BIN:-}" ]; then
   if [ -f "${IMPECCABLE_BIN}" ] && [ -x "${IMPECCABLE_BIN}" ]; then

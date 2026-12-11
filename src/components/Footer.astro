@@ -1,16 +1,22 @@
 ---
-const today = new Date();
+const year = new Date().getFullYear();
 ---
 
-<footer>
-	&copy; {today.getFullYear()} Ken Brown
+<footer class="collar collar--foot">
+	<p>&copy; {year} Ken Brown</p>
+	<p>Relief drawn for illustration</p>
 </footer>
 <style>
-	footer {
-		padding: 2em 1em 4em 1em;
-		background: linear-gradient(var(--gray-gradient)) no-repeat;
-		color: rgb(var(--gray));
-		text-align: center;
-		font-size: 0.9rem;
+	.collar--foot {
+		display: flex;
+		flex-wrap: wrap;
+		justify-content: space-between;
+		gap: 0.25rem 1.5rem;
+		padding: 0.9rem var(--gutter) 1.5rem;
+		font-size: 0.8125rem;
+		font-weight: 500;
+		letter-spacing: 0.06em;
+		text-transform: uppercase;
+		color: var(--ink-soft);
 	}
 </style>

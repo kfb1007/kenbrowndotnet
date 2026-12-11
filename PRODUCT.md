@@ -26,14 +26,16 @@ Visitors arrive from LinkedIn, a search for his name, or a link shared after a m
 ## Brand Commitments
 - Name: Ken Brown.
 - Tagline: "Helping to build trust in AI".
-- Bio: Chief Information Security Officer with 22+ years of experience; strengths in AI-driven operations, application security, zero-trust architectures, cloud protection, compliance, and risk management.
+- Role: Fractional CISO and Principal, Ken Brown Consulting (since July 2026), with 22+ years in security leadership (CISO at Smartlinx; earlier Deloitte, KPMG, IBM, Comcast NBCUniversal).
+- AI work: red-team evaluations for frontier AI labs; contributor to the CoSAI AI Security Risk Governance workgroup. Facts come from Ken's master resume; keep the caregiving gap off the page.
+- No contact or hire button.
 - Credentials shown: CISSP and ISSEP. Do not list PMP.
-- His photo (`public/images/hero.jpg`).
+- His Mount Rainier photo, cropped, with all metadata stripped (`public/images/ken-rainier-560.webp`, `-1120.webp`, `-560.jpg`). Never ship the camera original: it carried GPS data.
 - Outbound links: kenbrownsecurity.com, LinkedIn (linkedin.com/in/kenfbrown), X (@KenBrownLLC), Flickr (flickr.com/photos/ken-b).
 
 ## Evidence on Hand
 - Bio copy and credentials in `src/pages/index.astro`.
-- Photos: `public/images/hero.jpg`, `public/images/ken-brown-profile.webp`.
+- Photos: `public/images/ken-rainier-*` (in use), `public/images/ken-brown-profile.webp` (unused).
 - No talks, press, testimonials, or quotes are available. Do not invent any.
 
 ## Product Principles

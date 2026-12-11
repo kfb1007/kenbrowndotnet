@@ -1,0 +1,357 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-11T01:49:37+00:00",
+  "title": "Design System: kenbrown.net",
+  "extensions": {
+    "colorMeta": {
+      "sheet": {
+        "role": "neutral",
+        "displayName": "Woodland Tint",
+        "canonical": "#dfead3",
+        "purpose": "The sheet, page ground, halo colour, theme-color.",
+        "tonalRamp": [
+          "#0a0c08",
+          "#252723",
+          "#43463f",
+          "#63685d",
+          "#858c7e",
+          "#a9b1a0",
+          "#cbd5c0",
+          "#e8f3dd"
+        ]
+      },
+      "sheet-deep": {
+        "role": "neutral",
+        "displayName": "Deep Woodland",
+        "canonical": "#cfe0c0",
+        "purpose": "Radial wash under the relief; image placeholder.",
+        "tonalRamp": [
+          "#090c07",
+          "#242820",
+          "#41473c",
+          "#616959",
+          "#828e78",
+          "#a6b399",
+          "#c7d8b9",
+          "#e5f5d7"
+        ]
+      },
+      "paper": {
+        "role": "neutral",
+        "displayName": "Survey Paper",
+        "canonical": "#f4f7f1",
+        "purpose": "Legend panel, inset mat, route-end circles. Cool white, never cream.",
+        "tonalRamp": [
+          "#0b0b0a",
+          "#262725",
+          "#444544",
+          "#656664",
+          "#888a86",
+          "#adafaa",
+          "#cfd2cd",
+          "#edf0ea"
+        ]
+      },
+      "ink": {
+        "role": "neutral",
+        "displayName": "Ink",
+        "canonical": "#161a15",
+        "purpose": "All primary lettering and every frame rule.",
+        "tonalRamp": [
+          "#090c08",
+          "#242823",
+          "#434642",
+          "#646763",
+          "#878a86",
+          "#acafac",
+          "#d0d1cf",
+          "#edefed"
+        ]
+      },
+      "ink-soft": {
+        "role": "neutral",
+        "displayName": "Soft Ink",
+        "canonical": "#33402f",
+        "purpose": "Collar, legend labels, route notes, secondary figures.",
+        "tonalRamp": [
+          "#060e04",
+          "#1f2a1c",
+          "#3d4939",
+          "#5e6a5b",
+          "#828d7f",
+          "#a8b1a6",
+          "#ccd3ca",
+          "#ebf0e9"
+        ]
+      },
+      "contour": {
+        "role": "secondary",
+        "displayName": "Contour Brown",
+        "canonical": "#9a6b3f",
+        "purpose": "Contour relief, the Before symbol, scrollbar thumb.",
+        "tonalRamp": [
+          "#180600",
+          "#3a1f03",
+          "#5f3c1a",
+          "#865b33",
+          "#ab7f56",
+          "#cda582",
+          "#edc9ab",
+          "#ffe8cd"
+        ]
+      },
+      "route": {
+        "role": "primary",
+        "displayName": "Survey Red",
+        "canonical": "#b3261e",
+        "purpose": "Routes, ticks, grid, summit mark, focus and selection.",
+        "tonalRamp": [
+          "#2b0000",
+          "#560000",
+          "#850505",
+          "#b52b22",
+          "#d65f51",
+          "#f58c7e",
+          "#ffb6a9",
+          "#ffd8cc"
+        ]
+      },
+      "route-deep": {
+        "role": "primary",
+        "displayName": "Deep Survey Red",
+        "canonical": "#8c1b15",
+        "purpose": "Reserved darker red; defined, not yet applied.",
+        "tonalRamp": [
+          "#2a0000",
+          "#540000",
+          "#81130f",
+          "#a54137",
+          "#c56c61",
+          "#e4978c",
+          "#ffbfb5",
+          "#ffe0d7"
+        ]
+      },
+      "water": {
+        "role": "tertiary",
+        "displayName": "Water Blue",
+        "canonical": "#1f5f94",
+        "purpose": "Hydrography only; defined, not yet applied.",
+        "tonalRamp": [
+          "#000a26",
+          "#00284c",
+          "#0b4876",
+          "#2f6a9e",
+          "#5c8ebc",
+          "#88b3db",
+          "#b2d5f8",
+          "#d4f2ff"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Display",
+        "purpose": "The name in the title block; heavy tracked caps, once per page."
+      },
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "The tagline; sentence case, balanced wrap."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "The role line; tracked caps with a red diamond separator."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Legend descriptions, max 68ch."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Legend terms and the routes heading; tracked caps in Soft Ink."
+      },
+      "caption": {
+        "displayName": "Caption",
+        "purpose": "Italic place name and tabular elevation under the inset."
+      }
+    },
+    "shadows": [
+      {
+        "name": "inset-drop",
+        "value": "0 10px 28px -12px rgb(22 26 21 / 0.45)",
+        "purpose": "Photo inset only; the one box-shadow."
+      },
+      {
+        "name": "label-halo",
+        "value": "0 0 2px #dfead3, 0 0 4px #dfead3, 0 0 6px #dfead3",
+        "purpose": "text-shadow knockout for lettering over contour relief."
+      }
+    ],
+    "motion": [
+      {
+        "name": "ease-out",
+        "value": "cubic-bezier(0.16, 1, 0.3, 1)",
+        "purpose": "Shared curve for reveal and link transitions."
+      },
+      {
+        "name": "survey-reveal",
+        "value": "1.8s ease-out 0.1s, mask --reveal 0% to 80%",
+        "purpose": "Contour relief radiates out from the summit on load; reduced motion shows it static."
+      },
+      {
+        "name": "route-march",
+        "value": "0.6s linear infinite, stroke-dashoffset to -11",
+        "purpose": "Route dashes march on hover and focus, motion allowed only."
+      },
+      {
+        "name": "underline-fade",
+        "value": "text-decoration-color 0.2s ease-out",
+        "purpose": "Route name underline turns red on hover and focus."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "phone-narrow",
+        "value": "420px"
+      },
+      {
+        "name": "map",
+        "value": "900px"
+      }
+    ],
+    "focus": {
+      "value": "3px solid #b3261e, offset 4px, radius 2px",
+      "purpose": "Global :focus-visible ring."
+    },
+    "assets": {
+      "contourRelief": {
+        "source": "scripts/generate-contours.py",
+        "output": "public/images/contours.svg",
+        "seed": 14410,
+        "levels": 34,
+        "indexEvery": 5,
+        "note": "Illustrative relief, not real terrain."
+      }
+    }
+  },
+  "components": [
+    {
+      "name": "Neatline Sheet",
+      "kind": "custom",
+      "refersTo": "neatline",
+      "description": "The map frame: double ink rule, red edge ticks, faint red survey grid.",
+      "html": "<div class=\"ds-sheet\"><div class=\"ds-grid\"></div><div class=\"ds-ticks ds-ticks-top\"></div><div class=\"ds-ticks ds-ticks-left\"></div><p class=\"ds-sheet-note\">Map field</p></div>",
+      "css": ":root{--sheet:#dfead3;--sheet-deep:#cfe0c0;--paper:#f4f7f1;--ink:#161a15;--ink-soft:#33402f;--contour:#9a6b3f;--route:#b3261e;--water:#1f5f94;--font:'Archivo','Helvetica Neue',Arial,sans-serif;--ease-out:cubic-bezier(0.16,1,0.3,1)}.ds-sheet{position:relative;isolation:isolate;margin:12px;min-height:180px;border:1.5px solid var(--ink);outline:1px solid var(--ink);outline-offset:5px;overflow:hidden;background:var(--sheet);font-family:var(--font);color:var(--ink)}.ds-grid{position:absolute;inset:0;z-index:-1;background-image:linear-gradient(to right,rgb(179 38 30/.16) 1px,transparent 1px),linear-gradient(to bottom,rgb(179 38 30/.16) 1px,transparent 1px);background-size:240px 240px;background-position:-1px -1px}.ds-ticks{position:absolute}.ds-ticks-top{left:0;right:0;top:0;height:10px;background-image:linear-gradient(to right,var(--route) 1.5px,transparent 1.5px);background-size:48px 100%}.ds-ticks-left{top:0;bottom:0;left:0;width:10px;background-image:linear-gradient(to bottom,var(--route) 1.5px,transparent 1.5px);background-size:100% 48px}.ds-sheet-note{margin:0;padding:32px 24px;font-size:.8125rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-soft)}"
+    },
+    {
+      "name": "Title Block",
+      "kind": "custom",
+      "refersTo": "title-block-name",
+      "description": "Name in heavy tracked caps, role line with red diamond, sentence-case tagline; haloed over relief.",
+      "html": "<div class=\"ds-title-block\"><h1 class=\"ds-name\">Ken Brown</h1><p class=\"ds-role\">Fractional CISO<span class=\"ds-sep\"></span>Principal, Ken Brown Consulting</p><p class=\"ds-tagline\">Helping to build trust in AI.</p></div>",
+      "css": ":root{--sheet:#dfead3;--sheet-deep:#cfe0c0;--paper:#f4f7f1;--ink:#161a15;--ink-soft:#33402f;--contour:#9a6b3f;--route:#b3261e;--water:#1f5f94;--font:'Archivo','Helvetica Neue',Arial,sans-serif;--ease-out:cubic-bezier(0.16,1,0.3,1)}.ds-title-block{font-family:var(--font);color:var(--ink);background:var(--sheet);padding:24px;text-shadow:0 0 2px var(--sheet),0 0 4px var(--sheet),0 0 6px var(--sheet);}.ds-name{margin:0;font-size:clamp(2.5rem,7vw,5.75rem);font-weight:850;line-height:.92;letter-spacing:.04em;text-transform:uppercase}.ds-role{margin:1rem 0 0;font-size:clamp(1.0625rem,1.6vw,1.3125rem);font-weight:600;letter-spacing:.04em;text-transform:uppercase}.ds-sep{display:inline-block;width:.45em;height:.45em;margin:0 .45em .12em;background:var(--route);transform:rotate(45deg)}.ds-tagline{margin:.75rem 0 0;font-size:clamp(1.5rem,3vw,2.375rem);font-weight:500;line-height:1.1;letter-spacing:-.015em;text-wrap:balance}"
+    },
+    {
+      "name": "Photo Inset",
+      "kind": "card",
+      "refersTo": "photo-inset",
+      "description": "Framed print on the sheet: paper mat, ink frame, the system's one shadow, italic place caption.",
+      "html": "<figure class=\"ds-inset\"><div class=\"ds-inset-frame\"><div class=\"ds-inset-img\"></div></div><figcaption class=\"ds-caption\"><svg viewBox=\"0 0 16 16\" aria-hidden=\"true\"><path d=\"M8 2 15 14H1z\" fill=\"#b3261e\"/></svg><span>Mount Rainier, Washington <span class=\"ds-spot\">14,410 ft</span></span></figcaption></figure>",
+      "css": ":root{--sheet:#dfead3;--sheet-deep:#cfe0c0;--paper:#f4f7f1;--ink:#161a15;--ink-soft:#33402f;--contour:#9a6b3f;--route:#b3261e;--water:#1f5f94;--font:'Archivo','Helvetica Neue',Arial,sans-serif;--ease-out:cubic-bezier(0.16,1,0.3,1)}.ds-inset{margin:0;padding:20px;max-width:340px;background:var(--sheet);font-family:var(--font)}.ds-inset-frame{padding:6px;background:var(--paper);border:1.5px solid var(--ink);box-shadow:0 10px 28px -12px rgb(22 26 21/.45)}.ds-inset-img{aspect-ratio:560/492;background:var(--sheet-deep)}.ds-caption{display:flex;align-items:center;gap:.5rem;margin-top:.6rem;font-size:.875rem;font-style:italic;font-weight:600;color:var(--ink);text-shadow:0 0 2px var(--sheet),0 0 4px var(--sheet),0 0 6px var(--sheet);}.ds-caption svg{flex:none;width:.85rem;height:.85rem}.ds-spot{margin-left:.35em;font-variant-numeric:tabular-nums;color:var(--ink-soft)}"
+    },
+    {
+      "name": "Route",
+      "kind": "nav",
+      "refersTo": "route",
+      "description": "Outbound link drawn as a dashed red route ending in a paper circle; dashes march on hover.",
+      "html": "<a class=\"ds-route\" href=\"#\"><svg class=\"ds-route-line\" viewBox=\"0 0 52 10\" preserveAspectRatio=\"none\" aria-hidden=\"true\"><path d=\"M2 5 H46\"/><circle cx=\"47\" cy=\"5\" r=\"3.5\"/></svg><span><span class=\"ds-route-name\">LinkedIn</span><span class=\"ds-route-note\">Career history</span></span></a>",
+      "css": ":root{--sheet:#dfead3;--sheet-deep:#cfe0c0;--paper:#f4f7f1;--ink:#161a15;--ink-soft:#33402f;--contour:#9a6b3f;--route:#b3261e;--water:#1f5f94;--font:'Archivo','Helvetica Neue',Arial,sans-serif;--ease-out:cubic-bezier(0.16,1,0.3,1)}.ds-route{display:grid;grid-template-columns:3.25rem 1fr;align-items:center;column-gap:.75rem;min-height:3rem;padding:.35rem .5rem .35rem 0;text-decoration:none;color:var(--ink);font-family:var(--font);background:var(--sheet);text-shadow:0 0 2px var(--sheet),0 0 4px var(--sheet),0 0 6px var(--sheet);}.ds-route-line{width:100%;height:10px;overflow:visible}.ds-route-line path{fill:none;stroke:var(--route);stroke-width:2;stroke-dasharray:6 5;stroke-linecap:round}.ds-route-line circle{fill:var(--paper);stroke:var(--route);stroke-width:2}.ds-route-name{display:block;font-size:1.125rem;font-weight:700;line-height:1.2;text-decoration:underline;text-decoration-color:transparent;text-decoration-thickness:2px;text-underline-offset:.2em;transition:text-decoration-color .2s var(--ease-out)}.ds-route-note{display:block;font-size:.9375rem;color:var(--ink-soft)}.ds-route:hover .ds-route-name,.ds-route:focus-visible .ds-route-name{text-decoration-color:var(--route)}.ds-route:focus-visible{outline:3px solid var(--route);outline-offset:4px;border-radius:2px}.ds-route:active .ds-route-name{color:var(--route)}@media (prefers-reduced-motion:no-preference){.ds-route:hover .ds-route-line path,.ds-route:focus-visible .ds-route-line path{animation:ds-march .6s linear infinite}}@keyframes ds-march{to{stroke-dashoffset:-11}}"
+    },
+    {
+      "name": "Primary Route",
+      "kind": "nav",
+      "refersTo": "route-primary",
+      "description": "The first, heaviest route: solid 3.5px line, 800-weight name.",
+      "html": "<a class=\"ds-route-p\" href=\"#\"><svg class=\"ds-route-p-line\" viewBox=\"0 0 52 10\" preserveAspectRatio=\"none\" aria-hidden=\"true\"><path d=\"M2 5 H46\"/><circle cx=\"47\" cy=\"5\" r=\"3.5\"/></svg><span><span class=\"ds-route-p-name\">kenbrownsecurity.com</span><span class=\"ds-route-p-note\">Writing on AI and cybersecurity</span></span></a>",
+      "css": ":root{--sheet:#dfead3;--sheet-deep:#cfe0c0;--paper:#f4f7f1;--ink:#161a15;--ink-soft:#33402f;--contour:#9a6b3f;--route:#b3261e;--water:#1f5f94;--font:'Archivo','Helvetica Neue',Arial,sans-serif;--ease-out:cubic-bezier(0.16,1,0.3,1)}.ds-route-p{display:grid;grid-template-columns:3.25rem 1fr;align-items:center;column-gap:.75rem;min-height:3rem;padding:.35rem .5rem .35rem 0;text-decoration:none;color:var(--ink);font-family:var(--font);background:var(--sheet)}.ds-route-p-line{width:100%;height:10px;overflow:visible}.ds-route-p-line path{fill:none;stroke:var(--route);stroke-width:3.5;stroke-linecap:round}.ds-route-p-line circle{fill:var(--paper);stroke:var(--route);stroke-width:2}.ds-route-p-name{display:block;font-size:1.375rem;font-weight:800;line-height:1.2;text-decoration:underline;text-decoration-color:transparent;text-decoration-thickness:2px;text-underline-offset:.2em;transition:text-decoration-color .2s var(--ease-out)}.ds-route-p-note{display:block;font-size:.9375rem;color:var(--ink-soft)}.ds-route-p:hover .ds-route-p-name,.ds-route-p:focus-visible .ds-route-p-name{text-decoration-color:var(--route)}.ds-route-p:focus-visible{outline:3px solid var(--route);outline-offset:4px;border-radius:2px}.ds-route-p:active .ds-route-p-name{color:var(--route)}"
+    },
+    {
+      "name": "Legend",
+      "kind": "card",
+      "refersTo": "legend",
+      "description": "Paper panel decoding the facts: map symbol plus tracked label beside each description.",
+      "html": "<section class=\"ds-legend\"><h2 class=\"ds-legend-title\">Legend</h2><dl><div class=\"ds-row\"><dt><svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"12\" r=\"9\" fill=\"none\" stroke=\"#b3261e\" stroke-width=\"2\"/><circle cx=\"12\" cy=\"12\" r=\"3.5\" fill=\"#b3261e\"/></svg>Now</dt><dd><strong>Acting CISO</strong> for a startup fintech.</dd></div><div class=\"ds-row\"><dt><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"#9a6b3f\" stroke-width=\"2\" stroke-linecap=\"round\" aria-hidden=\"true\"><path d=\"M2 8c4-3 8 3 12 0s6-2 8-1\"/><path d=\"M2 14c4-3 8 3 12 0s6-2 8-1\"/><path d=\"M2 20c4-3 8 3 12 0s6-2 8-1\"/></svg>Before</dt><dd>22+ years in security leadership.</dd></div></dl></section>",
+      "css": ":root{--sheet:#dfead3;--sheet-deep:#cfe0c0;--paper:#f4f7f1;--ink:#161a15;--ink-soft:#33402f;--contour:#9a6b3f;--route:#b3261e;--water:#1f5f94;--font:'Archivo','Helvetica Neue',Arial,sans-serif;--ease-out:cubic-bezier(0.16,1,0.3,1)}.ds-legend{padding:1.75rem 2rem 1.5rem;background:var(--paper);border:1.5px solid var(--ink);font-family:var(--font);color:var(--ink);font-size:1.0625rem;line-height:1.55}.ds-legend-title{margin:0;font-size:1rem;font-weight:800;letter-spacing:.14em;text-transform:uppercase;padding-bottom:.75rem;border-bottom:1.5px solid var(--ink)}.ds-legend dl{margin:0}.ds-row{display:grid;grid-template-columns:13rem 1fr;gap:.35rem 1rem;padding:1rem 0;border-bottom:1px solid rgb(22 26 21/.18)}.ds-row:last-child{border-bottom:0}.ds-row dt{display:flex;align-items:center;gap:.75rem;font-size:.8125rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-soft)}.ds-row dt svg{width:1.5rem;height:1.5rem}.ds-row dd{margin:0;max-width:68ch}.ds-row strong{font-weight:700}"
+    },
+    {
+      "name": "Credential Chip",
+      "kind": "chip",
+      "refersTo": "credential-chip",
+      "description": "Square ink-bordered abbreviation; expands on hover via title.",
+      "html": "<ul class=\"ds-creds\"><li><abbr title=\"Certified Information Systems Security Professional\">CISSP</abbr></li><li><abbr title=\"Information Systems Security Engineering Professional\">ISSEP</abbr></li></ul>",
+      "css": ":root{--sheet:#dfead3;--sheet-deep:#cfe0c0;--paper:#f4f7f1;--ink:#161a15;--ink-soft:#33402f;--contour:#9a6b3f;--route:#b3261e;--water:#1f5f94;--font:'Archivo','Helvetica Neue',Arial,sans-serif;--ease-out:cubic-bezier(0.16,1,0.3,1)}.ds-creds{display:flex;flex-wrap:wrap;gap:.5rem;margin:0;padding:12px;list-style:none;background:var(--paper);font-family:var(--font);color:var(--ink)}.ds-creds li{padding:.15rem .6rem;border:1.5px solid var(--ink);font-weight:800;letter-spacing:.08em}.ds-creds abbr{text-decoration:none;cursor:help}"
+    },
+    {
+      "name": "Collar",
+      "kind": "custom",
+      "refersTo": "collar",
+      "description": "Marginal text outside the neatline, tracked caps in Soft Ink.",
+      "html": "<header class=\"ds-collar\"><p>kenbrown.net</p><p>Sheet 1 of 1</p></header>",
+      "css": ":root{--sheet:#dfead3;--sheet-deep:#cfe0c0;--paper:#f4f7f1;--ink:#161a15;--ink-soft:#33402f;--contour:#9a6b3f;--route:#b3261e;--water:#1f5f94;--font:'Archivo','Helvetica Neue',Arial,sans-serif;--ease-out:cubic-bezier(0.16,1,0.3,1)}.ds-collar{display:flex;justify-content:space-between;gap:1rem;padding:1rem 2rem .9rem;background:var(--sheet);font-family:var(--font);font-size:.8125rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-soft)}.ds-collar p{margin:0}"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Survey Sheet",
+    "overview": "The page is one printed quadrangle. Everything on it is read the way a map is read: a title block names the subject, a framed inset shows the summit, a legend decodes the facts, and dashed red routes lead off the sheet. The sheet is a woodland-green tint field held inside a double neatline, with brown contour relief rising toward the photo and a faint red survey grid underneath. Type is black ink set in one family, Archivo, used the way cartographers use a titling face: heavy wide caps for names, plain sentence case for prose.\n\nThe system is flat print, not screen chrome. Depth comes from overprinting (grid, then relief, then labels with halos), not from cards or panels floating over a background. Color is functional the way map color is functional: green is ground, brown is elevation, red is survey and routes, blue is water, black is lettering. Nothing is decorative unless it is also legible as map symbology.\n\nIt rejects the dark-navy security-consultant page and the centered link-in-bio stack. It is a single sheet, and stays one.",
+    "keyCharacteristics": [
+      "One sheet inside a 1.5px ink neatline with a second 1px rule offset 5px outside it, red edge ticks every 48px.",
+      "Contour relief centred on the photo inset at every width; the summit is Ken.",
+      "Archivo only, from 400 to 850, uppercase with positive tracking for map lettering.",
+      "Square corners everywhere; the only radius is the 2px on the focus outline.",
+      "Survey red carries every route, tick, focus ring and selection."
+    ],
+    "rules": [
+      {
+        "name": "The Map Colour Rule",
+        "body": "Each hue keeps its cartographic meaning: red is survey and routes, brown is elevation, blue is water, green is ground. A red element that is not a route, tick, mark or focus state is wrong.",
+        "section": "colors"
+      },
+      {
+        "name": "The No Cream Rule",
+        "body": "Paper is cool survey white (#f4f7f1). Warm cream or beige panels break the quadrangle.",
+        "section": "colors"
+      },
+      {
+        "name": "The Map Lettering Rule",
+        "body": "Uppercase is always tracked open (+0.04em or more); sentence case is never tracked open. Tight tracking appears only on the headline (-0.015em).",
+        "section": "typography"
+      },
+      {
+        "name": "The Halo Rule",
+        "body": "Any lettering that sits over the relief (title block, routes, caption) carries a three-step Woodland Tint text-shadow halo (2px, 4px, 6px), the cartographer's knockout, so contours never cross a letter.",
+        "section": "typography"
+      },
+      {
+        "name": "The One Print Rule",
+        "body": "Only the photo inset casts a shadow. Everything else is ink on the sheet.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "**Do** keep every colour in its map role: Survey Red (#b3261e) for routes, ticks and focus; Contour Brown (#9a6b3f) for relief; Water Blue (#1f5f94) for water only.",
+      "**Do** halo any lettering placed over relief with the three-step Woodland Tint text-shadow.",
+      "**Do** frame with 1.5px ink rules and square corners.",
+      "**Do** set uppercase lettering with open tracking (+0.04em to +0.14em) in Archivo.",
+      "**Do** keep the relief centred on the photo inset when the layout changes.",
+      "**Do** keep motion behind `prefers-reduced-motion: no-preference`, on the shared ease-out curve (cubic-bezier(0.16, 1, 0.3, 1))."
+    ],
+    "donts": [
+      "**Don't** add rounded cards, pills or soft panels; the sheet has no radius beyond the 2px focus outline.",
+      "**Don't** add shadows other than the inset drop.",
+      "**Don't** use warm cream or beige paper; paper is #f4f7f1.",
+      "**Don't** introduce a second typeface or a system display face.",
+      "**Don't** use red for anything that is not a route, tick, mark, selection or focus state.",
+      "**Don't** return to a dark-navy theme or a centered link-in-bio stack."
+    ]
+  }
+}

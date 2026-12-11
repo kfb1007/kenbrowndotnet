@@ -2,172 +2,565 @@
 import BaseHead from '../components/BaseHead.astro';
 import Footer from '../components/Footer.astro';
 import { SITE_TITLE, SITE_DESCRIPTION } from '../consts';
+
+const routes = [
+	{
+		href: 'https://kenbrownsecurity.com',
+		name: 'kenbrownsecurity.com',
+		note: 'Writing on AI and cybersecurity',
+		primary: true,
+	},
+	{
+		href: 'https://www.linkedin.com/in/kenfbrown/',
+		name: 'LinkedIn',
+		note: 'Career history',
+	},
+	{
+		href: 'https://x.com/KenBrownLLC',
+		name: 'X',
+		note: '@KenBrownLLC',
+	},
+	{
+		href: 'https://www.flickr.com/photos/ken-b/',
+		name: 'Flickr',
+		note: 'Trip photography',
+	},
+];
 ---
 
 <!doctype html>
 <html lang="en">
 	<head>
 		<BaseHead title={SITE_TITLE} description={SITE_DESCRIPTION} />
+		<link
+			rel="preload"
+			as="image"
+			type="image/webp"
+			imagesrcset="/images/ken-rainier-560.webp 560w, /images/ken-rainier-1120.webp 1120w"
+			imagesizes="(min-width: 900px) 34vw, 92vw"
+		/>
 		<style>
-			main {
-				text-align: center;
-				padding: 4rem 1rem;
+			/* ---------- Map collar (outside the neatline) ---------- */
+			.collar--head {
+				display: flex;
+				justify-content: space-between;
+				gap: 1rem;
+				padding: 1rem var(--gutter) 0.9rem;
+				font-size: 0.8125rem;
+				font-weight: 600;
+				letter-spacing: 0.08em;
+				text-transform: uppercase;
+				color: var(--ink-soft);
 			}
 
-			.profile-photo {
-				width: 160px;
-				height: 160px;
-				border-radius: 50%;
-				object-fit: cover;
-				margin-bottom: 1.5rem;
-				box-shadow: var(--box-shadow);
+			/* ---------- The sheet ---------- */
+			.sheet {
+				position: relative;
+				isolation: isolate;
+				margin: 0 var(--gutter);
+				border: 1.5px solid var(--ink);
+				outline: 1px solid var(--ink);
+				outline-offset: 5px;
+				overflow: hidden;
+				background: var(--sheet);
+			}
+
+			/* Contour relief: the summit is centred on the photo inset at every width */
+			.relief {
+				position: absolute;
+				left: 50%;
+				top: 45%;
+				width: 2800px;
+				height: 2800px;
+				translate: -50% -50%;
+				z-index: -1;
+				pointer-events: none;
+				background:
+					url('/images/contours.svg') center / 100% 100% no-repeat,
+					radial-gradient(closest-side, var(--sheet-deep), transparent 45%);
+				-webkit-mask-image: radial-gradient(circle at 50% 50%, #000 var(--reveal), transparent calc(var(--reveal) + 8%));
+				mask-image: radial-gradient(circle at 50% 50%, #000 var(--reveal), transparent calc(var(--reveal) + 8%));
+				--reveal: 80%;
+			}
+			@media (max-width: 899px) {
+				.relief {
+					width: 2000px;
+					height: 2000px;
+				}
+			}
+
+			@property --reveal {
+				syntax: '<percentage>';
+				inherits: false;
+				initial-value: 80%;
+			}
+
+			@media (prefers-reduced-motion: no-preference) {
+				.relief {
+					animation: survey 1.8s var(--ease-out) 0.1s both;
+				}
+				@keyframes survey {
+					from {
+						--reveal: 0%;
+					}
+					to {
+						--reveal: 80%;
+					}
+				}
+			}
+
+			/* Survey grid: red section lines and edge ticks */
+			.grid-lines {
+				position: absolute;
+				inset: 0;
+				z-index: -1;
+				pointer-events: none;
+				background-image:
+					linear-gradient(to right, rgb(179 38 30 / 0.16) 1px, transparent 1px),
+					linear-gradient(to bottom, rgb(179 38 30 / 0.16) 1px, transparent 1px);
+				background-size: 240px 240px;
+				background-position: -1px -1px;
+			}
+			.ticks {
+				position: absolute;
+				pointer-events: none;
+				background-repeat: repeat;
+			}
+			.ticks--top,
+			.ticks--bottom {
+				left: 0;
+				right: 0;
+				height: 10px;
+				background-image: linear-gradient(to right, var(--route) 1.5px, transparent 1.5px);
+				background-size: 48px 100%;
+				background-position: -1px 0;
+			}
+			.ticks--top {
+				top: 0;
+			}
+			.ticks--bottom {
+				bottom: 0;
+			}
+			.ticks--left,
+			.ticks--right {
+				top: 0;
+				bottom: 0;
+				width: 10px;
+				background-image: linear-gradient(to bottom, var(--route) 1.5px, transparent 1.5px);
+				background-size: 100% 48px;
+				background-position: 0 -1px;
+			}
+			.ticks--left {
+				left: 0;
+			}
+			.ticks--right {
+				right: 0;
+			}
+
+			/* ---------- First viewport ---------- */
+			.field {
+				display: grid;
+				grid-template-columns: 1fr;
+				gap: 1.75rem;
+				padding: 2rem 1.25rem 2.25rem 1.5rem;
+			}
+
+			.title-block {
+				max-width: 38rem;
 			}
 
 			h1 {
-				font-size: 2.5rem;
-				margin-bottom: 0.5rem;
+				font-size: clamp(2.5rem, 7vw, 5.75rem);
+				font-weight: 850;
+				line-height: 0.92;
+				letter-spacing: 0.04em;
+				text-transform: uppercase;
+				color: var(--ink);
+			}
+
+			.role {
+				margin-top: 1rem;
+				font-size: clamp(1.0625rem, 1.6vw, 1.3125rem);
+				font-weight: 600;
+				letter-spacing: 0.04em;
+				text-transform: uppercase;
+				color: var(--ink);
+			}
+			.role .nb {
+				white-space: nowrap;
+			}
+			@media (max-width: 420px) {
+				.role .nb {
+					white-space: normal;
+				}
+			}
+			/* Map-label halos: text stays legible where contours cross it */
+			.title-block,
+			.routes,
+			.inset figcaption {
+				text-shadow:
+					0 0 2px var(--sheet),
+					0 0 4px var(--sheet),
+					0 0 6px var(--sheet);
+			}
+			.role .sep {
+				display: inline-block;
+				width: 0.45em;
+				height: 0.45em;
+				margin: 0 0.45em 0.12em;
+				background: var(--route);
+				transform: rotate(45deg);
 			}
 
 			.tagline {
-				font-size: 1.25rem;
-				color: rgb(var(--gray));
-				margin-bottom: 2rem;
+				margin-top: 0.75rem;
+				font-size: clamp(1.5rem, 3vw, 2.375rem);
+				font-weight: 500;
+				line-height: 1.1;
+				letter-spacing: -0.015em;
+				color: var(--ink);
+				text-wrap: balance;
 			}
 
-			.bio {
-				max-width: 540px;
-				margin: 0 auto 2rem;
-				text-align: center;
-				line-height: 1.6;
+			/* Photo inset */
+			.inset {
+				position: relative;
+				justify-self: stretch;
+				max-width: 34rem;
 			}
-
-			.bio p {
-				margin-bottom: 0.75rem;
+			.inset-frame {
+				position: relative;
+				padding: 6px;
+				background: var(--paper);
+				border: 1.5px solid var(--ink);
+				box-shadow: 0 10px 28px -12px rgb(22 26 21 / 0.45);
 			}
-
-			.credentials {
-				font-size: 0.9rem;
-				color: rgb(var(--gray));
-				margin-bottom: 2.5rem;
+			.inset img {
+				display: block;
+				width: 100%;
+				height: auto;
+				aspect-ratio: 560 / 492;
+				object-fit: cover;
+				object-position: 30% 45%;
+				background: var(--sheet-deep);
 			}
-
-			.links {
+			.inset figcaption {
 				display: flex;
-				flex-wrap: wrap;
-				justify-content: center;
-				gap: 1rem;
-				margin-bottom: 3rem;
-			}
-
-			.links a {
-				display: inline-flex;
 				align-items: center;
 				gap: 0.5rem;
-				padding: 0.75rem 1.25rem;
-				background: rgb(var(--gray-light));
-				color: rgb(var(--gray-dark));
+				margin-top: 0.6rem;
+				font-size: 0.875rem;
+				font-style: italic;
+				font-weight: 600;
+				color: var(--ink);
+			}
+			.inset figcaption .spot {
+				margin-left: 0.35em;
+				font-variant-numeric: tabular-nums;
+				color: var(--ink-soft);
+			}
+			.inset figcaption svg {
+				flex: none;
+				width: 0.85rem;
+				height: 0.85rem;
+			}
+
+			/* Routes */
+			.routes h2 {
+				font-size: 0.8125rem;
+				font-weight: 700;
+				letter-spacing: 0.1em;
+				text-transform: uppercase;
+				color: var(--ink-soft);
+				margin-bottom: 0.5rem;
+			}
+			.routes ul {
+				list-style: none;
+				padding: 0;
+				display: grid;
+				gap: 0.125rem;
+			}
+			.route {
+				display: grid;
+				grid-template-columns: 3.25rem 1fr;
+				align-items: center;
+				column-gap: 0.75rem;
+				min-height: 3rem;
+				padding: 0.35rem 0.5rem 0.35rem 0;
 				text-decoration: none;
-				border-radius: 8px;
-				font-size: 0.95rem;
-				transition: all 0.2s ease;
+			}
+			.route-line {
+				width: 100%;
+				height: 10px;
+				overflow: visible;
+			}
+			.route-line path {
+				fill: none;
+				stroke: var(--route);
+				stroke-width: 2;
+				stroke-dasharray: 6 5;
+				stroke-linecap: round;
+			}
+			.route-line circle {
+				fill: var(--paper);
+				stroke: var(--route);
+				stroke-width: 2;
+			}
+			.route-name {
+				display: block;
+				font-size: 1.125rem;
+				font-weight: 700;
+				line-height: 1.2;
+				color: var(--ink);
+				text-decoration: underline;
+				text-decoration-color: transparent;
+				text-decoration-thickness: 2px;
+				transition: text-decoration-color 0.2s var(--ease-out);
+			}
+			.route-note {
+				display: block;
+				font-size: 0.9375rem;
+				color: var(--ink-soft);
+			}
+			.route--primary .route-name {
+				font-size: 1.375rem;
+				font-weight: 800;
+			}
+			.route--primary .route-line path {
+				stroke-width: 3.5;
+				stroke-dasharray: none;
+			}
+			.route:hover .route-name,
+			.route:focus-visible .route-name {
+				text-decoration-color: var(--route);
+			}
+			@media (prefers-reduced-motion: no-preference) {
+				.route:hover .route-line path,
+				.route:focus-visible .route-line path {
+					animation: march 0.6s linear infinite;
+				}
+				@keyframes march {
+					to {
+						stroke-dashoffset: -11;
+					}
+				}
 			}
 
-			.links a:hover {
-				background: var(--accent);
-				color: white;
-				transform: translateY(-2px);
-				box-shadow: 0 4px 12px rgba(var(--gray), 40%);
+			/* ---------- Legend ---------- */
+			.legend {
+				margin: 0 1.25rem 2rem 1.5rem;
+				padding: 1.5rem 1.25rem 0.5rem;
+				background: var(--paper);
+				border: 1.5px solid var(--ink);
+				max-width: 62rem;
+			}
+			.legend h2 {
+				font-size: 1rem;
+				font-weight: 800;
+				letter-spacing: 0.14em;
+				text-transform: uppercase;
+				padding-bottom: 0.75rem;
+				border-bottom: 1.5px solid var(--ink);
+			}
+			.legend .row {
+				display: grid;
+				grid-template-columns: 1fr;
+				gap: 0.35rem 1rem;
+				padding: 1rem 0;
+				border-bottom: 1px solid rgb(22 26 21 / 0.18);
+			}
+			.legend .row:last-child {
+				border-bottom: 0;
+			}
+			.legend dt {
+				display: flex;
+				align-items: center;
+				gap: 0.75rem;
+				font-size: 0.8125rem;
+				font-weight: 700;
+				letter-spacing: 0.1em;
+				text-transform: uppercase;
+				color: var(--ink-soft);
+			}
+			.legend .sym svg {
+				display: block;
+				width: 1.5rem;
+				height: 1.5rem;
+			}
+			.legend dd {
+				max-width: 68ch;
+			}
+			.legend dd strong {
+				font-weight: 700;
+			}
+			.creds {
+				display: flex;
+				flex-wrap: wrap;
+				gap: 0.5rem;
+				padding: 0;
+				list-style: none;
+			}
+			.creds li {
+				padding: 0.15rem 0.6rem;
+				border: 1.5px solid var(--ink);
+				font-weight: 800;
+				letter-spacing: 0.08em;
 			}
 
-			.links svg {
-				width: 20px;
-				height: 20px;
+			/* ---------- Wider screens: the full map composition ---------- */
+			@media (min-width: 900px) {
+				.field {
+					grid-template-columns: repeat(12, minmax(0, 1fr));
+					grid-template-rows: auto 1fr auto;
+					column-gap: 1.5rem;
+					row-gap: 2rem;
+					min-height: min(calc(100svh - 7rem), 54rem);
+					padding: clamp(2.5rem, 5vw, 4rem) clamp(2rem, 4vw, 3.5rem) clamp(2.25rem, 4vw, 3.25rem);
+				}
+				.title-block {
+					grid-column: 1 / span 7;
+					grid-row: 1;
+					max-width: none;
+				}
+				.inset {
+					grid-column: 8 / span 5;
+					grid-row: 1 / span 3;
+					align-self: center;
+				}
+				.routes {
+					grid-column: 1 / span 6;
+					grid-row: 3;
+					align-self: end;
+				}
+				.legend {
+					margin: 0 clamp(2rem, 4vw, 3.5rem) clamp(2.5rem, 4vw, 3.5rem);
+					padding: 1.75rem 2rem 1.5rem;
+				}
+				.legend .row {
+					grid-template-columns: 13rem 1fr;
+					align-items: start;
+				}
+				.legend dt {
+					padding-top: 0.15rem;
+				}
 			}
 
-			@media (max-width: 720px) {
-				main {
-					padding: 2rem 1rem;
+			/* Phones: keep identity, photo and routes on the first screen */
+			@media (max-width: 899px) {
+				.inset img {
+					aspect-ratio: 16 / 10;
+					object-position: 28% 42%;
 				}
-
-				.profile-photo {
-					width: 130px;
-					height: 130px;
-				}
-
-				h1 {
-					font-size: 2rem;
-				}
-
-				.tagline {
-					font-size: 1.1rem;
-				}
-
-				.links {
-					flex-direction: column;
-					align-items: center;
-				}
-
-				.links a {
-					width: 100%;
-					max-width: 280px;
-					justify-content: center;
+				.field {
+					gap: 1.25rem;
 				}
 			}
 		</style>
 	</head>
 	<body>
-		<main>
-			<img
-				src="/images/hero.jpg"
-				alt="Ken Brown"
-				class="profile-photo"
-				width="160"
-				height="160"
-			/>
+		<header class="collar collar--head">
+			<p>kenbrown.net</p>
+			<p>Sheet 1 of 1</p>
+		</header>
 
-			<h1>Ken Brown</h1>
-			<p class="tagline">Helping to build trust in AI</p>
+		<main class="sheet">
+			<div class="grid-lines" aria-hidden="true"></div>
+			<div class="ticks ticks--top" aria-hidden="true"></div>
+			<div class="ticks ticks--bottom" aria-hidden="true"></div>
+			<div class="ticks ticks--left" aria-hidden="true"></div>
+			<div class="ticks ticks--right" aria-hidden="true"></div>
 
-			<div class="bio">
-				<p>
-					Chief Information Security Officer with 22+ years of experience translating business strategy into practical security initiatives. I excel at bridging technical and executive communication while leading high-performing teams.
-				</p>
-				<p>
-					Core strengths: AI-driven operations, application security, zero-trust architectures, cloud protection, compliance, and risk management.
-				</p>
-			</div>
+			<section class="field" aria-label="Ken Brown">
+				<div class="title-block">
+					<h1>Ken Brown</h1>
+					<p class="role">
+						<span class="nb">Fractional CISO</span><span class="sep" aria-hidden="true"></span><span class="sr-only">, </span><span class="nb">Principal, Ken Brown Consulting</span>
+					</p>
+					<p class="tagline">Helping to build trust in AI.</p>
+				</div>
 
-			<p class="credentials">CISSP | ISSEP</p>
+				<figure class="inset">
+					<div class="relief" aria-hidden="true"></div>
+					<div class="inset-frame">
+						<picture>
+							<source
+								type="image/webp"
+								srcset="/images/ken-rainier-560.webp 560w, /images/ken-rainier-1120.webp 1120w"
+								sizes="(min-width: 900px) 34vw, 92vw"
+							/>
+							<img
+								src="/images/ken-rainier-560.jpg"
+								alt="Ken Brown smiling in a cap and sunglasses, with Mount Rainier and a forest lake behind him"
+								width="560"
+								height="492"
+								fetchpriority="high"
+								decoding="async"
+							/>
+						</picture>
+					</div>
+					<figcaption>
+						<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2 15 14H1z" fill="var(--route)" /></svg>
+						<span>Mount Rainier, Washington <span class="spot">14,410 ft</span></span>
+					</figcaption>
+				</figure>
 
-			<nav class="links">
-				<a href="https://kenbrownsecurity.com" target="_blank" rel="noopener noreferrer">
-					<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-						<circle cx="12" cy="12" r="10"/>
-						<line x1="2" y1="12" x2="22" y2="12"/>
-						<path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/>
-					</svg>
-					kenbrownsecurity.com
-				</a>
-				<a href="https://www.linkedin.com/in/kenfbrown/" target="_blank" rel="noopener noreferrer">
-					<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor">
-						<path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433c-1.144 0-2.063-.926-2.063-2.065 0-1.138.92-2.063 2.063-2.063 1.14 0 2.064.925 2.064 2.063 0 1.139-.925 2.065-2.064 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"/>
-					</svg>
-					LinkedIn
-				</a>
-				<a href="https://x.com/KenBrownLLC" target="_blank" rel="noopener noreferrer">
-					<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor">
-						<path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/>
-					</svg>
-					X
-				</a>
-				<a href="https://www.flickr.com/photos/ken-b/" target="_blank" rel="noopener noreferrer">
-					<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor">
-						<path d="M0 12c0 3.074 2.494 5.564 5.565 5.564 3.075 0 5.569-2.49 5.569-5.564S8.641 6.436 5.565 6.436C2.495 6.436 0 8.926 0 12zm12.866 0c0 3.074 2.493 5.564 5.567 5.564C21.496 17.564 24 15.074 24 12s-2.492-5.564-5.564-5.564c-3.075 0-5.57 2.49-5.57 5.564z"/>
-					</svg>
-					Flickr
-				</a>
-			</nav>
+				<nav class="routes" aria-labelledby="routes-title">
+					<h2 id="routes-title">Routes from here</h2>
+					<ul>
+						{
+							routes.map((r) => (
+								<li>
+									<a class:list={['route', { 'route--primary': r.primary }]} href={r.href}>
+										<svg class="route-line" viewBox="0 0 52 10" preserveAspectRatio="none" aria-hidden="true">
+											<path d="M2 5 H46" />
+											<circle cx="47" cy="5" r="3.5" />
+										</svg>
+										<span>
+											<span class="route-name">{r.name}</span>
+											<span class="route-note">{r.note}</span>
+										</span>
+									</a>
+								</li>
+							))
+						}
+					</ul>
+				</nav>
+			</section>
+
+			<section class="legend" aria-labelledby="legend-title">
+				<h2 id="legend-title">Legend</h2>
+				<dl>
+					<div class="row">
+						<dt><span class="sym" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="var(--route)" stroke-width="2" /><circle cx="12" cy="12" r="3.5" fill="var(--route)" /></svg></span>Now</dt>
+						<dd>
+							<strong>Acting CISO for a startup fintech</strong>, through Ken Brown Consulting since July 2026: building its NIST CSF 2.0 security program and its plan for SOC 2 Type II and NYDFS Part 500.
+						</dd>
+					</div>
+					<div class="row">
+						<dt><span class="sym" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3 22 20H2z" fill="none" stroke="var(--ink)" stroke-width="2" stroke-linejoin="round" /><path d="M12 9 16.5 17h-9z" fill="var(--ink)" /></svg></span>AI security</dt>
+						<dd>
+							Red-team evaluations and attack-chain testing for frontier AI labs. Contributor to the Coalition for Secure AI (CoSAI) AI Security Risk Governance workgroup.
+						</dd>
+					</div>
+					<div class="row">
+						<dt><span class="sym" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="var(--contour)" stroke-width="2" stroke-linecap="round"><path d="M2 8c4-3 8 3 12 0s6-2 8-1" /><path d="M2 14c4-3 8 3 12 0s6-2 8-1" /><path d="M2 20c4-3 8 3 12 0s6-2 8-1" /></svg></span>Before</dt>
+						<dd>
+							22+ years in security leadership. CISO at Smartlinx Solutions; earlier Deloitte, KPMG, IBM and Comcast NBCUniversal.
+						</dd>
+					</div>
+					<div class="row">
+						<dt><span class="sym" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" fill="none" stroke="var(--ink)" stroke-width="2" /><rect x="8.5" y="8.5" width="7" height="7" fill="var(--ink)" /></svg></span>Credentials</dt>
+						<dd>
+							<ul class="creds">
+								<li><abbr title="Certified Information Systems Security Professional">CISSP</abbr></li>
+								<li><abbr title="Information Systems Security Engineering Professional">ISSEP</abbr></li>
+							</ul>
+						</dd>
+					</div>
+				</dl>
+			</section>
 		</main>
+
 		<Footer />
 	</body>
 </html>

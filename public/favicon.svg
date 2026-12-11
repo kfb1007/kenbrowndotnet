@@ -1,12 +1,1 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
-    <circle cx="64" cy="64" r="60" class="bg"/>
-    <text x="64" y="82" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-weight="700" font-size="52" class="text">KB</text>
-    <style>
-        .bg { fill: #1a1a2e; }
-        .text { fill: #fff; }
-        @media (prefers-color-scheme: dark) {
-            .bg { fill: #fff; }
-            .text { fill: #1a1a2e; }
-        }
-    </style>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" fill="#dfead3"/><g fill="none" stroke="#9a6b3f" stroke-width="2.5"><ellipse cx="32" cy="36" rx="27" ry="21"/><ellipse cx="32" cy="37" rx="18" ry="13"/></g><path d="M32 18 44 40H20z" fill="#b3261e"/><rect x="1.5" y="1.5" width="61" height="61" fill="none" stroke="#161a15" stroke-width="3"/></svg>

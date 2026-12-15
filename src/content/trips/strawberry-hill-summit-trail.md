@@ -2,7 +2,7 @@
 title: "The Mountain That Almost Became a Quarry"
 description: "What happens to a mountain that was supposed to become a quarry?"
 pubDate: 2026-11-05T13:00:00.000-05:00
-heroImage: /images/strawberry-hill-summit-trail.webp
+heroImage: /images/strawberry-hill-spring-house.webp
 location: Ted Stiles Preserve at Baldpate Mountain, New Jersey
 country: United States
 coordinates:

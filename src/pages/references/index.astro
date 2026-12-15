@@ -8,24 +8,24 @@ import { getCollection } from 'astro:content';
 const references = (await getCollection('references')).sort(
 	(a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf(),
 );
-const description = 'Study tools and pages worth keeping: flashcard decks and other references.';
+const description = 'Study tools and other pages that are not trips, like flashcard decks.';
 ---
 
 <!doctype html>
 <html lang="en">
 	<head>
-		<BaseHead title="References | Ken Brown" description={description} />
+		<BaseHead title="Other Stuff | Ken Brown" description={description} />
 	</head>
 	<body class="flex min-h-screen flex-col">
 		<Header />
 		<main class="mx-auto w-full max-w-5xl flex-1 px-4 py-8 lg:px-6">
 			<header class="flex flex-wrap items-end justify-between gap-4 py-8 md:py-12">
 				<div>
-					<h1 class="display text-[clamp(2.5rem,6vw,4rem)] text-ink">References</h1>
+					<h1 class="display text-[clamp(2.5rem,6vw,4rem)] text-ink">Other Stuff</h1>
 					<p class="mt-3 max-w-xl text-lg text-soft">{description}</p>
 				</div>
 				<p class="meta-label pb-2 text-references">
-					{references.length} {references.length === 1 ? 'reference' : 'references'}
+					{references.length} {references.length === 1 ? 'page' : 'pages'}
 				</p>
 			</header>
 

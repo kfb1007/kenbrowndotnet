@@ -68,7 +68,7 @@ is the URL slug and is permanent once published.
 
 - `trips`: `src/content/trips/<slug>.md` at `/trips/<slug>/`. The home page
   shows the three newest.
-- `references`: `src/content/references/<slug>.md` at `/references/<slug>/`, listed on `/references/` (in the header nav)
+- `references`: `src/content/references/<slug>.md` at `/references/<slug>/`, listed on `/references/`, shown as "Other Stuff" (in the header nav)
   (today only Flourishing Flashcards). The deck itself is static HTML in
   `public/flashcards/flourishing/`.
 

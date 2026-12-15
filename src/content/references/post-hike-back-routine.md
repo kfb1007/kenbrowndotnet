@@ -2,7 +2,7 @@
 title: Post-Hike Back Routine
 description: "A 10-minute stretching routine for the back after a hike, with a guided timer and a 4-minute trailside version for breaks on the trail."
 pubDate: 2026-12-15T16:30:00.000-05:00
-referenceUrl: https://stretch.kenbrown.net/
+referenceUrl: https://kenbrown.net/stretch/
 category: hiking
 tags:
   - hiking
@@ -26,4 +26,4 @@ The whole routine takes about 10 minutes. The stretches tagged Trailside (thread
 
 Each stretch has links to photos and a video, and the guided timer walks through the set. Keep the tension mild, breathe slowly, and stop at any sharp pain.
 
-[Open the routine](https://stretch.kenbrown.net/)
+[Open the routine](/stretch/)

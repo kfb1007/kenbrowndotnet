@@ -21,9 +21,10 @@ const { title, description, pubDate, updatedDate, heroImage, collection } = Astr
 
 const back: Record<Collection, { href: string; label: string }> = {
 	trips: { href: '/trips/', label: 'Trips' },
-	references: { href: '/', label: 'Home' },
+	references: { href: '/references/', label: 'References' },
 };
 const kicker: Record<Collection, string> = { trips: 'Trips', references: 'Reference' };
+const kickerColor: Record<Collection, string> = { trips: 'text-trips', references: 'text-references' };
 
 const jsonLd = {
 	'@context': 'https://schema.org',
@@ -55,7 +56,7 @@ const jsonLd = {
 
 				<header class="mb-10 mt-8 border-b border-line pb-10">
 					<div class="meta-label mb-4 flex flex-wrap items-center gap-x-3 text-soft">
-						<span class="text-trips">{kicker[collection]}</span>
+						<span class={kickerColor[collection]}>{kicker[collection]}</span>
 						<FormattedDate date={pubDate} />
 						{updatedDate && (
 							<span>

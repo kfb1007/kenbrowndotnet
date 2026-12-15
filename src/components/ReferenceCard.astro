@@ -1,0 +1,32 @@
+---
+import type { CollectionEntry } from 'astro:content';
+
+interface Props {
+	reference: CollectionEntry<'references'>;
+}
+
+const { reference } = Astro.props;
+const { data, id } = reference;
+---
+
+<a href={`/references/${id}/`} class="group block">
+	{data.heroImage ? (
+		<div class="overflow-hidden rounded-lg border border-line">
+			<img
+				src={data.heroImage}
+				alt={data.title}
+				loading="lazy"
+				class="aspect-[3/2] w-full object-cover transition-transform duration-300 group-hover:scale-[1.02]"
+			/>
+		</div>
+	) : (
+		<div class="flex aspect-[3/2] items-center justify-center rounded-lg border border-line bg-wash">
+			<span class="meta-label text-soft">{data.category ?? 'Reference'}</span>
+		</div>
+	)}
+	<h2 class="mt-4 font-serif text-2xl font-semibold tracking-tight text-ink transition-colors group-hover:text-accent">
+		{data.title}
+	</h2>
+	{data.category && <p class="meta-label mt-2 text-references">{data.category}</p>}
+	<p class="mt-2 text-soft">{data.description}</p>
+</a>

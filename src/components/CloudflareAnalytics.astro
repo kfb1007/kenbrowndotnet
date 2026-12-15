@@ -1,0 +1,27 @@
+---
+// Cloudflare Web Analytics: cookieless, no consent banner required.
+//
+// This site's HTML is served entirely by the Worker (wrangler.toml `main`),
+// and Cloudflare's automatic edge injection only rewrites HTML from a plain
+// proxied origin -- it never sees Worker-generated responses. So the zone's
+// "automatic setup" toggle silently does nothing here; the manual JS snippet
+// (this component) is the only way to get the beacon onto the page. If you
+// re-enable automatic setup for some other reason, turn this off first --
+// running both double-counts every pageview.
+//
+// Keep this a classic `defer` script, NOT type="module": module scripts are
+// fetched in CORS mode, so any extra request header (e.g. signature-input)
+// triggers a preflight that static.cloudflareinsights.com rejects.
+//
+// Renders nothing until PUBLIC_CF_BEACON_TOKEN is set, so local/preview
+// builds without the token don't ship a broken beacon script.
+const token = import.meta.env.PUBLIC_CF_BEACON_TOKEN;
+---
+
+{token && (
+  <script
+    defer
+    src="https://static.cloudflareinsights.com/beacon.min.js"
+    data-cf-beacon={`{"token": "${token}"}`}
+  />
+)}

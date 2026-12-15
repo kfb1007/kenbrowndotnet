@@ -1,0 +1,27 @@
+---
+import BaseHead from '../components/BaseHead.astro';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+---
+
+<!doctype html>
+<html lang="en">
+	<head>
+		<BaseHead title="Page not found" description="That page does not exist." />
+		<meta name="robots" content="noindex, follow" />
+	</head>
+	<body class="flex min-h-screen flex-col">
+		<Header />
+		<main class="flex-1">
+			<article class="mx-auto max-w-3xl px-4 py-16">
+				<p class="meta-label mb-4 text-accent">Error 404</p>
+				<h1 class="display mb-6 text-[clamp(2.5rem,6vw,4rem)] text-ink">That page isn&rsquo;t here.</h1>
+				<p class="mb-10 max-w-[60ch] text-lg text-soft">
+					The link may be out of date, or the address slightly off.
+				</p>
+				<a class="text-accent underline underline-offset-4 hover:text-accent-dark" href="/">Go to the home page</a>
+			</article>
+		</main>
+		<Footer />
+	</body>
+</html>

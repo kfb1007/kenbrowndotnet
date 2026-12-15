@@ -1,5 +1,2 @@
-type Runtime = import("@astrojs/cloudflare").Runtime<Env>;
-
-declare namespace App {
-  interface Locals extends Runtime {}
-}
+// @astrojs/cloudflare v13 removed `locals.runtime`. Bindings come from
+// `import { env } from "cloudflare:workers"`.

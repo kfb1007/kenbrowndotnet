@@ -1,171 +1,73 @@
 ---
 import BaseHead from '../components/BaseHead.astro';
+import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import { SITE_TITLE, SITE_DESCRIPTION } from '../consts';
+
+const links = [
+	{ href: 'https://kenbrownsecurity.com', label: 'kenbrownsecurity.com', note: 'Writing on AI and security' },
+	{ href: 'https://www.linkedin.com/in/kenfbrown/', label: 'LinkedIn', note: 'Career and contact' },
+	{ href: 'https://x.com/KenBrownLLC', label: 'X', note: '@KenBrownLLC' },
+	{ href: 'https://www.flickr.com/photos/ken-b/', label: 'Flickr', note: 'Photos' },
+];
 ---
 
 <!doctype html>
 <html lang="en">
 	<head>
 		<BaseHead title={SITE_TITLE} description={SITE_DESCRIPTION} />
-		<style>
-			main {
-				text-align: center;
-				padding: 4rem 1rem;
-			}
-
-			.profile-photo {
-				width: 160px;
-				height: 160px;
-				border-radius: 50%;
-				object-fit: cover;
-				margin-bottom: 1.5rem;
-				box-shadow: var(--box-shadow);
-			}
-
-			h1 {
-				font-size: 2.5rem;
-				margin-bottom: 0.5rem;
-			}
-
-			.tagline {
-				font-size: 1.25rem;
-				color: rgb(var(--gray));
-				margin-bottom: 2rem;
-			}
-
-			.bio {
-				max-width: 540px;
-				margin: 0 auto 2rem;
-				text-align: center;
-				line-height: 1.6;
-			}
-
-			.bio p {
-				margin-bottom: 0.75rem;
-			}
-
-			.credentials {
-				font-size: 0.9rem;
-				color: rgb(var(--gray));
-				margin-bottom: 2.5rem;
-			}
-
-			.links {
-				display: flex;
-				flex-wrap: wrap;
-				justify-content: center;
-				gap: 1rem;
-				margin-bottom: 3rem;
-			}
-
-			.links a {
-				display: inline-flex;
-				align-items: center;
-				gap: 0.5rem;
-				padding: 0.75rem 1.25rem;
-				background: rgb(var(--gray-light));
-				color: rgb(var(--gray-dark));
-				text-decoration: none;
-				border-radius: 8px;
-				font-size: 0.95rem;
-				transition: all 0.2s ease;
-			}
-
-			.links a:hover {
-				background: var(--accent);
-				color: white;
-				transform: translateY(-2px);
-				box-shadow: 0 4px 12px rgba(var(--gray), 40%);
-			}
-
-			.links svg {
-				width: 20px;
-				height: 20px;
-			}
-
-			@media (max-width: 720px) {
-				main {
-					padding: 2rem 1rem;
-				}
-
-				.profile-photo {
-					width: 130px;
-					height: 130px;
-				}
-
-				h1 {
-					font-size: 2rem;
-				}
-
-				.tagline {
-					font-size: 1.1rem;
-				}
-
-				.links {
-					flex-direction: column;
-					align-items: center;
-				}
-
-				.links a {
-					width: 100%;
-					max-width: 280px;
-					justify-content: center;
-				}
-			}
-		</style>
 	</head>
 	<body>
-		<main>
-			<img
-				src="/images/hero.jpg"
-				alt="Ken Brown"
-				class="profile-photo"
-				width="160"
-				height="160"
-			/>
+		<Header />
+		<main class="mx-auto max-w-5xl px-4 py-12 lg:px-6 lg:py-20">
+			<div class="grid items-start gap-10 md:grid-cols-[minmax(0,1fr)_18rem] md:gap-14">
+				<div>
+					<p class="meta-label text-accent">CISO · AI security</p>
+					<h1 class="display mt-3 text-5xl md:text-6xl">Ken Brown</h1>
+					<p class="mt-4 font-serif text-2xl italic text-soft">Helping to build trust in AI</p>
 
-			<h1>Ken Brown</h1>
-			<p class="tagline">Helping to build trust in AI</p>
+					<div class="mt-8 max-w-[60ch] space-y-4 font-serif text-lg leading-relaxed">
+						<p>
+							Chief Information Security Officer with 22+ years of experience translating business strategy into practical security initiatives. I excel at bridging technical and executive communication while leading high-performing teams.
+						</p>
+						<p>
+							Core strengths: AI-driven operations, application security, zero-trust architectures, cloud protection, compliance, and risk management.
+						</p>
+					</div>
 
-			<div class="bio">
-				<p>
-					Chief Information Security Officer with 22+ years of experience translating business strategy into practical security initiatives. I excel at bridging technical and executive communication while leading high-performing teams.
-				</p>
-				<p>
-					Core strengths: AI-driven operations, application security, zero-trust architectures, cloud protection, compliance, and risk management.
-				</p>
+					<p class="meta-label mt-8 text-soft">CISSP · ISSEP</p>
+				</div>
+
+				<figure class="order-first md:order-none">
+					<picture>
+						<source
+							type="image/webp"
+							srcset="/images/ken-rainier-560.webp 560w, /images/ken-rainier-1120.webp 1120w"
+							sizes="(min-width: 768px) 18rem, 100vw"
+						/>
+						<img
+							src="/images/ken-rainier-560.jpg"
+							alt="Ken Brown smiling in a cap and sunglasses, with Mount Rainier and a forest lake behind him"
+							width="560"
+							height="492"
+							class="w-full rounded-md border border-line"
+						/>
+					</picture>
+					<figcaption class="meta-label mt-2 text-soft">Mount Rainier, Washington</figcaption>
+				</figure>
 			</div>
 
-			<p class="credentials">CISSP | ISSEP</p>
-
-			<nav class="links">
-				<a href="https://kenbrownsecurity.com" target="_blank" rel="noopener noreferrer">
-					<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-						<circle cx="12" cy="12" r="10"/>
-						<line x1="2" y1="12" x2="22" y2="12"/>
-						<path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/>
-					</svg>
-					kenbrownsecurity.com
-				</a>
-				<a href="https://www.linkedin.com/in/kenfbrown/" target="_blank" rel="noopener noreferrer">
-					<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor">
-						<path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433c-1.144 0-2.063-.926-2.063-2.065 0-1.138.92-2.063 2.063-2.063 1.14 0 2.064.925 2.064 2.063 0 1.139-.925 2.065-2.064 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"/>
-					</svg>
-					LinkedIn
-				</a>
-				<a href="https://x.com/KenBrownLLC" target="_blank" rel="noopener noreferrer">
-					<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor">
-						<path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/>
-					</svg>
-					X
-				</a>
-				<a href="https://www.flickr.com/photos/ken-b/" target="_blank" rel="noopener noreferrer">
-					<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor">
-						<path d="M0 12c0 3.074 2.494 5.564 5.565 5.564 3.075 0 5.569-2.49 5.569-5.564S8.641 6.436 5.565 6.436C2.495 6.436 0 8.926 0 12zm12.866 0c0 3.074 2.493 5.564 5.567 5.564C21.496 17.564 24 15.074 24 12s-2.492-5.564-5.564-5.564c-3.075 0-5.57 2.49-5.57 5.564z"/>
-					</svg>
-					Flickr
-				</a>
+			<nav aria-label="Elsewhere" class="mt-14 border-t border-line">
+				<ul>
+					{links.map(({ href, label, note }) => (
+						<li class="border-b border-line">
+							<a href={href} class="group flex items-baseline justify-between gap-4 py-4">
+								<span class="font-serif text-xl font-semibold text-ink transition-colors group-hover:text-accent">{label}</span>
+								<span class="font-mono text-xs uppercase tracking-[0.08em] text-soft">{note} &rarr;</span>
+							</a>
+						</li>
+					))}
+				</ul>
 			</nav>
 		</main>
 		<Footer />

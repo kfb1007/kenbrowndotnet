@@ -1,0 +1,27 @@
+# Cloudflare static-asset headers. The site is fully prerendered and deploys as
+# static assets, so these rules are the only place security headers are set.
+#
+# script-src and style-src have no 'unsafe-inline': every script and stylesheet
+# must be an external file (Astro bundles <script> and component <style> into
+# /_astro/*). Don't add is:inline or define:vars scripts, <style> in pages,
+# style="" attributes or on*= handlers; CI's check-inline guard fails on them.
+# img-src allows https: for map tiles (OpenTopoMap, OpenStreetMap).
+#
+# HSTS matches kenbrownsecurity.com: one year, include subdomains, no preload.
+# The zone's own HSTS setting (SSL/TLS > Edge Certificates) REPLACES this header
+# when enabled, so keep it off or set to the same values.
+/*
+  Strict-Transport-Security: max-age=31536000; includeSubDomains
+  X-Frame-Options: DENY
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: camera=(), microphone=(), geolocation=(), interest-cohort=()
+  Cross-Origin-Opener-Policy: same-origin
+  Content-Security-Policy: default-src 'self'; script-src 'self' https://static.cloudflareinsights.com; style-src 'self'; img-src 'self' data: https:; font-src 'self' data:; connect-src 'self' https://cloudflareinsights.com; frame-ancestors 'none'; base-uri 'self'; form-action 'self'
+
+# Long-lived assets.
+/fonts/*
+  Cache-Control: public, max-age=31536000, immutable
+
+/images/*
+  Cache-Control: public, max-age=2592000

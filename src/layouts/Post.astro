@@ -1,0 +1,86 @@
+---
+import BaseHead from '../components/BaseHead.astro';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import FormattedDate from '../components/FormattedDate.astro';
+import TripRuntime from '../components/trip/TripRuntime.astro';
+import { scriptJson } from '../utils/script-json';
+
+type Collection = 'trips' | 'references';
+
+interface Props {
+	title: string;
+	description: string;
+	pubDate: Date;
+	updatedDate?: Date;
+	heroImage?: string;
+	collection: Collection;
+}
+
+const { title, description, pubDate, updatedDate, heroImage, collection } = Astro.props;
+
+const back: Record<Collection, { href: string; label: string }> = {
+	trips: { href: '/trips/', label: 'Trips' },
+	references: { href: '/', label: 'Home' },
+};
+const kicker: Record<Collection, string> = { trips: 'Trips', references: 'Reference' };
+
+const jsonLd = {
+	'@context': 'https://schema.org',
+	'@type': 'BlogPosting',
+	headline: title,
+	description,
+	datePublished: pubDate.toISOString(),
+	dateModified: (updatedDate ?? pubDate).toISOString(),
+	author: { '@type': 'Person', name: 'Ken Brown', url: Astro.site?.href },
+	image: heroImage ? new URL(heroImage, Astro.site).href : undefined,
+	url: new URL(Astro.url.pathname, Astro.site).href,
+};
+---
+
+<!doctype html>
+<html lang="en">
+	<head>
+		<BaseHead title={`${title} | Ken Brown`} description={description} image={heroImage} />
+		<script type="application/ld+json" set:html={scriptJson(jsonLd)} />
+	</head>
+
+	<body class="flex min-h-screen flex-col">
+		<Header />
+		<main class="flex-1 py-12">
+			<article class="mx-auto max-w-3xl px-4">
+				<a href={back[collection].href} class="meta-label text-soft transition-colors hover:text-accent">
+					← Back to {back[collection].label}
+				</a>
+
+				<header class="mb-10 mt-8 border-b border-line pb-10">
+					<div class="meta-label mb-4 flex flex-wrap items-center gap-x-3 text-soft">
+						<span class="text-trips">{kicker[collection]}</span>
+						<FormattedDate date={pubDate} />
+						{updatedDate && (
+							<span>
+								Updated <FormattedDate date={updatedDate} />
+							</span>
+						)}
+					</div>
+					<h1 class="display text-[clamp(2.25rem,5vw,3.5rem)] text-ink">{title}</h1>
+					{description && (
+						<p class="mt-5 font-serif text-xl italic leading-relaxed text-soft">{description}</p>
+					)}
+				</header>
+
+				<slot name="meta" />
+
+				{heroImage && (
+					<img src={heroImage} alt="" loading="lazy" class="mb-10 w-full rounded-lg border border-line" />
+				)}
+
+				<div class="prose mx-auto">
+					<slot />
+				</div>
+				<TripRuntime />
+			</article>
+		</main>
+		<Footer />
+	</body>
+</html>

@@ -1,0 +1,30 @@
+# Pull request and main-branch checks. Deploys are NOT done here: Cloudflare
+# Workers Builds (connected to this repo) builds and deploys main, and uploads
+# a preview version for other branches.
+name: Check
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 22
+          cache: npm
+      - name: Install
+        run: npm ci
+      - name: Build
+        run: npm run build
+      - name: Type check
+        run: npx tsc --noEmit
+      - name: No inline code the CSP would block
+        run: node .github/scripts/check-inline.mjs dist/client

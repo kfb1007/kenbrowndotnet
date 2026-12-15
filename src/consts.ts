@@ -1,5 +1,9 @@
-// Place any global data in this file.
-// You can import this data from anywhere in your site by using the `import` keyword.
+// Global site data, imported anywhere via `import { SITE_TITLE } from '../consts'`.
+//
+// SITE_TITLE is the masthead and the suffix of every page <title>.
+// SITE_DESCRIPTION is the home page's meta description, so it is the snippet
+// search engines show.
 
 export const SITE_TITLE = "Ken Brown";
-export const SITE_DESCRIPTION = "Helping to build trust in AI. CISO and cybersecurity leader with 22+ years experience.";
+export const SITE_DESCRIPTION =
+	"Helping to build trust in AI. CISO and cybersecurity leader with 22+ years experience.";

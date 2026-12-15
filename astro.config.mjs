@@ -5,11 +5,19 @@ import sitemap from "@astrojs/sitemap";
 
 import cloudflare from "@astrojs/cloudflare";
 import tailwindcss from "@tailwindcss/vite";
+import { unified } from "@astrojs/markdown-remark";
+
+import remarkTripBlocks from "./src/components/trip/remark-trip-blocks.ts";
 
 // https://astro.build/config
 export default defineConfig({
 	site: "https://kenbrown.net",
 	integrations: [mdx(), sitemap()],
+	// Astro 7 defaults to Sätteri for Markdown, which runs no remark plugins.
+	// The ```trip blocks are a remark plugin, so stay on remark/rehype.
+	markdown: {
+		processor: unified({ remarkPlugins: [remarkTripBlocks] }),
+	},
 	// No Astro sessions here. Without this, @astrojs/cloudflare v13+ adds a
 	// SESSION KV binding that Wrangler would try to provision on every deploy.
 	session: false,

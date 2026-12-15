@@ -1,0 +1,45 @@
+---
+import { type CollectionEntry, getCollection } from 'astro:content';
+import Post from '../../layouts/Post.astro';
+import { render } from 'astro:content';
+
+export async function getStaticPaths() {
+	const trips = await getCollection('trips');
+	return trips.map((trip) => ({
+		params: { slug: trip.id },
+		props: trip,
+	}));
+}
+type Props = CollectionEntry<'trips'>;
+
+const trip = Astro.props;
+const { Content } = await render(trip);
+---
+
+<Post {...trip.data} collection="trips">
+	<Fragment slot="meta">
+		<dl class="detail-block">
+			<dt>Location</dt>
+			<dd>{trip.data.location}{trip.data.country && `, ${trip.data.country}`}</dd>
+			{trip.data.duration && (
+				<>
+					<dt>Duration</dt>
+					<dd>{trip.data.duration}</dd>
+				</>
+			)}
+			{trip.data.highlights && trip.data.highlights.length > 0 && (
+				<>
+					<dt>Highlights</dt>
+					<dd>
+						<ul>
+							{trip.data.highlights.map((highlight) => (
+								<li>{highlight}</li>
+							))}
+						</ul>
+					</dd>
+				</>
+			)}
+		</dl>
+	</Fragment>
+	<Content />
+</Post>

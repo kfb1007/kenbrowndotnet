@@ -1,0 +1,37 @@
+---
+import { type CollectionEntry, getCollection } from 'astro:content';
+import Post from '../../layouts/Post.astro';
+import { render } from 'astro:content';
+
+export async function getStaticPaths() {
+	const references = await getCollection('references');
+	return references.map((reference) => ({
+		params: { slug: reference.id },
+		props: reference,
+	}));
+}
+type Props = CollectionEntry<'references'>;
+
+const reference = Astro.props;
+const { Content } = await render(reference);
+---
+
+<Post {...reference.data} collection="references">
+	<Fragment slot="meta">
+		<dl class="detail-block">
+			<dt>Link</dt>
+			<dd>
+				<a href={reference.data.referenceUrl}>
+					{reference.data.referenceUrl}
+				</a>
+			</dd>
+			{reference.data.category && (
+				<>
+					<dt>Category</dt>
+					<dd>{reference.data.category}</dd>
+				</>
+			)}
+		</dl>
+	</Fragment>
+	<Content />
+</Post>

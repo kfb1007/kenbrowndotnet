@@ -59,3 +59,43 @@ when enabled, so keep the two identical.
 
 Photos in `public/images/` must have GPS and camera metadata stripped before
 they are committed.
+
+## Content
+
+Collections are in `src/content.config.ts` (same base schema as
+kenbrownsecurity.com, so posts move between the repos unchanged). The filename
+is the URL slug and is permanent once published.
+
+- `trips`: `src/content/trips/<slug>.md` at `/trips/<slug>/`. The home page
+  shows the three newest.
+- `references`: `src/content/references/<slug>.md` at `/references/<slug>/`
+  (today only Flourishing Flashcards). The deck itself is static HTML in
+  `public/flashcards/flourishing/`.
+
+Write Markdown unescaped. Authoring is through Ken's Claude skills and
+Obsidian; there is no CMS.
+
+## Trip maps in posts
+
+A fenced block turns into an animated route replay on real map tiles
+(`src/components/trip/remark-trip-blocks.ts`, registered in `astro.config.mjs`;
+`TripRuntime.astro` in the post layout loads Leaflet only on pages with one):
+
+````markdown
+```trip
+data: /trips/at-north-trail-loop/trip.json
+map: topo
+caption: Fig. 1 — Appalachian Trail to North Trail Loop, Oct 29
+alt: A 5.6-mile loop from the Lehigh River bridge up the ridge and back.
+```
+````
+
+- `data:` and `alt:` are required; `map:` (`topo` or `streets`) and `caption:`
+  are optional. `data:` must be `/trips/<slug>/trip.json` and exist under
+  `public/`, or the build fails with the file and line.
+- `public/trips/<slug>/` holds `trip.json` and `media/`, written by the
+  trip-map skill with GPS and capture metadata stripped.
+- Tiles come from OpenTopoMap and OpenStreetMap; `img-src https:` in
+  `_headers` allows them.
+- The site has no ClientRouter, so `trip-runtime.ts` initialises on load as
+  well as on `astro:page-load`.

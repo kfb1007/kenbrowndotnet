@@ -1,7 +1,7 @@
-/* Offline cache for /stretch/ (Post-Hike Back Routine). The page's CSS and JS
+/* Offline cache for /stretch/ (Back Stretching Routines). The page's CSS and JS
    have hashed names, so this caches whatever the page loads as it loads it:
    pages network-first, everything else cache-first. Bump CACHE to drop old copies. */
-var CACHE = 'back-routine-v6';
+var CACHE = 'back-routine-v7';
 var PRECACHE = [
   '/stretch/',
   '/stretch/manifest.webmanifest',

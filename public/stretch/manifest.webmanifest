@@ -1,0 +1,31 @@
+{
+  "name": "Post-Hike Back Routine",
+  "short_name": "Back Routine",
+  "description": "Before and after hike back and hip stretches with a guided timer. Works offline.",
+  "start_url": "/stretch/",
+  "scope": "/stretch/",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#f7f4ee",
+  "theme_color": "#1c1917",
+  "icons": [
+    {
+      "src": "/stretch/icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/stretch/icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/stretch/icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

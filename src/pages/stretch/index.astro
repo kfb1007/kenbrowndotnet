@@ -1,0 +1,158 @@
+---
+import BaseHead from '../../components/BaseHead.astro';
+import Header from '../../components/Header.astro';
+import Footer from '../../components/Footer.astro';
+import { stretches, photosUrl, videoUrl } from '../../components/stretch/stretches';
+
+const title = 'Post-Hike Back Routine';
+const description = 'Before- and after-hike back and hip stretches with a guided timer. Works offline.';
+---
+
+<!doctype html>
+<html lang="en">
+	<head>
+		<BaseHead title={`${title} | Ken Brown`} description={description} image="/stretch/img/p2.webp" />
+		<link rel="manifest" href="/stretch/manifest.webmanifest" />
+		<link rel="apple-touch-icon" href="/stretch/icons/apple-touch-icon.png" />
+		<meta name="apple-mobile-web-app-capable" content="yes" />
+		<meta name="mobile-web-app-capable" content="yes" />
+		<meta name="apple-mobile-web-app-title" content="Back Routine" />
+	</head>
+	<body class="flex min-h-screen flex-col">
+		<Header />
+		<main class="mx-auto w-full max-w-5xl flex-1 px-4 py-8 lg:px-6" data-stretch>
+			<a href="/references/" class="meta-label text-soft transition-colors hover:text-accent">← Back to Other Stuff</a>
+
+			<header class="py-8 md:py-10">
+				<p class="meta-label text-references">Hiking</p>
+				<h1 class="display mt-3 text-[clamp(2.25rem,5vw,3.5rem)] text-ink">{title}</h1>
+				<p class="mt-3 max-w-xl font-serif text-lg italic text-soft">Mild tension only, slow breathing, stop at any sharp pain.</p>
+
+				<div class="mt-6 flex flex-wrap items-center gap-x-4 gap-y-3">
+					<div class="seg" role="group" aria-label="Routine version">
+						<button type="button" id="modeAfter" aria-pressed="true">After hike</button>
+						<button type="button" id="modeBefore" aria-pressed="false">Before hike</button>
+					</div>
+					<button type="button" class="go" id="startBtn">Start guided timer</button>
+					<span class="meta-label text-soft" id="total">About 10 min</span>
+				</div>
+			</header>
+
+			<div class="overflow-x-auto rounded-lg border border-line bg-white/60">
+				<table class="routine">
+					<caption id="cap">Rows tagged Trailside make a 4-minute version for mid-hike breaks. Tap an image to enlarge it.</caption>
+					<thead>
+						<tr><th>#</th><th>Position</th><th>Stretch</th><th>Reps / hold</th></tr>
+					</thead>
+					<tbody>
+						{stretches.map((s, i) => (
+							<tr>
+								<td class="n">{i + 1}</td>
+								<td class="pic">
+									<button type="button" class="photo" data-bg={s.img} aria-label={`Image of ${s.alt}. Tap to enlarge.`}>
+										<img src={`/stretch/img/${s.img}.webp`} alt={s.alt} loading="lazy" />
+									</button>
+								</td>
+								<td>
+									<span class="name">
+										{s.name}
+										{s.trailside && <span class="tag">Trailside</span>}
+									</span>
+									<span class="cue">{s.cue}</span>
+									<span class="refs">
+										<a href={photosUrl(s.photos)} target="_blank" rel="noopener">Photos</a>
+										<a href={videoUrl(s.video)} target="_blank" rel="noopener">Video</a>
+									</span>
+								</td>
+								<td class="rh">{s.hold}</td>
+							</tr>
+						))}
+					</tbody>
+				</table>
+			</div>
+
+			<p class="mt-4 text-sm text-soft">The Photos and Video links open a search in a new tab. Per-side stretches mean do the left, then the right.</p>
+		</main>
+
+		<dialog class="lb" id="lb" aria-label="Enlarged photo">
+			<img id="lbImg" alt="" />
+			<form method="dialog"><button type="submit" class="lb-close">Close</button></form>
+		</dialog>
+
+		<div class="bar" id="bar" hidden role="status" aria-live="polite">
+			<div class="bar-main">
+				<div class="bar-label" id="barLabel"></div>
+				<div class="bar-sub" id="barSub"></div>
+			</div>
+			<div class="bar-time" id="barTime">0:00</div>
+			<div class="bar-btns">
+				<button type="button" id="pauseBtn">Pause</button>
+				<button type="button" id="skipBtn">Skip</button>
+				<button type="button" id="stopBtn">Stop</button>
+			</div>
+		</div>
+
+		<Footer />
+		<script>
+			import '../../components/stretch/stretch-runtime';
+		</script>
+	</body>
+</html>
+
+<style>
+	:global(body.stretch-running) { padding-bottom: 7rem; }
+
+	.seg { display: inline-flex; overflow: hidden; border: 1px solid var(--color-line); border-radius: var(--radius-md); background: var(--color-wash); }
+	.seg button { min-height: 44px; padding: 0 1.1rem; font-weight: 600; color: var(--color-soft); cursor: pointer; }
+	.seg button + button { border-left: 1px solid var(--color-line); }
+	.seg button[aria-pressed='true'] { background: var(--color-ink); color: var(--color-paper); }
+	.seg button:disabled, .go:disabled { opacity: 0.55; cursor: default; }
+	.go { min-height: 44px; padding: 0 1.25rem; border-radius: var(--radius-md); background: var(--color-accent); color: var(--color-paper); font-weight: 600; cursor: pointer; }
+	.go:hover:not(:disabled) { background: var(--color-accent-dark); }
+	button:focus-visible, a:focus-visible { outline: 3px solid var(--color-accent); outline-offset: 2px; }
+
+	.routine { width: 100%; min-width: 600px; border-collapse: collapse; }
+	.routine caption { padding: 0.75rem 1rem; text-align: left; font-size: 0.875rem; color: var(--color-soft); border-bottom: 1px solid var(--color-line); }
+	.routine th { padding: 0.65rem 1rem; text-align: left; font-family: var(--font-mono); font-size: 0.7rem; font-weight: 500; letter-spacing: 0.08em; text-transform: uppercase; color: var(--color-soft); border-bottom: 1px solid var(--color-line); }
+	.routine td { padding: 0.6rem 1rem; vertical-align: middle; border-bottom: 1px solid var(--color-line); }
+	.routine tbody tr:last-child td { border-bottom: 0; }
+	.routine tbody tr.on td { background: var(--color-wash); }
+	.routine tbody tr.on .n { color: var(--color-accent); }
+
+	.n { width: 2.5rem; font-family: var(--font-serif); font-size: 1.5rem; font-weight: 600; color: var(--color-soft); font-variant-numeric: tabular-nums; }
+	.pic { width: 230px; }
+	.photo { display: flex; align-items: center; justify-content: center; width: 210px; max-width: 100%; height: 140px; padding: 4px; border: 1px solid var(--color-line); border-radius: var(--radius-sm); background: #fff; cursor: zoom-in; }
+	.photo img { max-width: 100%; max-height: 100%; object-fit: contain; }
+	.photo[data-bg='p2'] { background: #f3dabf; }
+	.photo[data-bg='p5'] { background: #e1e0e0; }
+
+	.name { display: flex; flex-wrap: wrap; align-items: center; gap: 0.25rem 0.6rem; font-family: var(--font-serif); font-size: 1.2rem; font-weight: 600; line-height: 1.25; }
+	.tag { padding: 0.1rem 0.45rem; border-radius: 4px; background: var(--color-wash); color: var(--color-trips); font-family: var(--font-mono); font-size: 0.65rem; font-weight: 500; letter-spacing: 0.08em; text-transform: uppercase; }
+	.cue { display: block; margin-top: 0.2rem; color: var(--color-soft); }
+	.refs { display: flex; gap: 1rem; margin-top: 0.25rem; font-size: 0.875rem; font-weight: 600; }
+	.refs a { color: var(--color-accent); text-decoration: underline; text-underline-offset: 3px; }
+	.rh { width: 12rem; font-weight: 600; font-variant-numeric: tabular-nums; }
+
+	.lb { max-width: min(94vw, 900px); max-height: 92vh; padding: 0.75rem; border: 0; border-radius: var(--radius-md); background: #fff; }
+	.lb::backdrop { background: rgb(28 25 23 / 0.88); }
+	.lb img { display: block; max-width: 100%; max-height: calc(92vh - 5rem); margin: 0 auto; object-fit: contain; }
+	.lb form { display: flex; justify-content: flex-end; margin-top: 0.5rem; }
+	.lb-close { min-height: 44px; padding: 0 1.1rem; border: 1px solid var(--color-line); border-radius: var(--radius-md); font-weight: 600; cursor: pointer; }
+
+	.bar { position: fixed; inset: auto 0 0 0; z-index: 20; display: flex; align-items: center; gap: 0.5rem 1rem; padding: 0.65rem max(1rem, env(safe-area-inset-right)) calc(0.65rem + env(safe-area-inset-bottom)) max(1rem, env(safe-area-inset-left)); background: var(--color-ink); color: var(--color-paper); }
+	.bar[hidden] { display: none; }
+	.bar-main { flex: 1; min-width: 0; }
+	.bar-label { font-family: var(--font-serif); font-size: 1.2rem; font-weight: 600; line-height: 1.2; }
+	.bar-sub { font-size: 0.9rem; opacity: 0.85; }
+	.bar-time { font-family: var(--font-mono); font-size: 2rem; line-height: 1; font-variant-numeric: tabular-nums; }
+	.bar-btns { display: flex; gap: 0.5rem; }
+	.bar-btns button { min-height: 44px; padding: 0 0.9rem; border: 1px solid rgb(247 244 238 / 0.6); border-radius: var(--radius-md); font-weight: 600; cursor: pointer; }
+	.bar-btns button[hidden] { display: none; }
+	.bar button:focus-visible { outline-color: var(--color-paper); }
+
+	@media (max-width: 560px) {
+		.pic { width: 120px; }
+		.routine td, .routine th { padding-inline: 0.6rem; }
+		.bar { flex-wrap: wrap; }
+	}
+</style>

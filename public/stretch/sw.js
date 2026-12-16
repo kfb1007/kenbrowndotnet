@@ -1,24 +1,18 @@
-/* Offline cache for Post-Hike Back Routine. Bump CACHE when you change any file. */
-var CACHE = 'back-routine-v5';
-var ASSETS = [
-  './',
-  'index.html',
-  'stretch.css',
-  'stretch.js',
-  'manifest.webmanifest',
-  'icons/icon-192.png',
-  'icons/icon-512.png',
-  'icons/apple-touch-icon.png',
-  'fonts/archivo-600.woff2',
-  'fonts/archivo-700.woff2',
-  'fonts/archivo-800.woff2',
-  'fonts/source-sans-3-400.woff2',
-  'fonts/source-sans-3-600.woff2',
-  'fonts/source-sans-3-700.woff2'
+/* Offline cache for /stretch/ (Post-Hike Back Routine). The page's CSS and JS
+   have hashed names, so this caches whatever the page loads as it loads it:
+   pages network-first, everything else cache-first. Bump CACHE to drop old copies. */
+var CACHE = 'back-routine-v6';
+var PRECACHE = [
+  '/stretch/',
+  '/stretch/manifest.webmanifest',
+  '/stretch/icons/icon-192.png',
+  '/stretch/icons/icon-512.png',
+  '/stretch/img/p1.webp', '/stretch/img/p2.webp', '/stretch/img/p3.webp', '/stretch/img/p4.webp',
+  '/stretch/img/p5.webp', '/stretch/img/p6.webp', '/stretch/img/p7.webp'
 ];
 
 self.addEventListener('install', function (e) {
-  e.waitUntil(caches.open(CACHE).then(function (c) { return c.addAll(ASSETS); }).then(function () { return self.skipWaiting(); }));
+  e.waitUntil(caches.open(CACHE).then(function (c) { return c.addAll(PRECACHE); }).then(function () { return self.skipWaiting(); }));
 });
 
 self.addEventListener('activate', function (e) {
@@ -29,17 +23,23 @@ self.addEventListener('activate', function (e) {
   );
 });
 
+function put(req, res) {
+  if (res && res.ok) { var copy = res.clone(); caches.open(CACHE).then(function (c) { c.put(req, copy); }); }
+  return res;
+}
+
 self.addEventListener('fetch', function (e) {
   var req = e.request;
   if (req.method !== 'GET') return;
   var url = new URL(req.url);
   if (url.origin !== self.location.origin) return;
-  e.respondWith(
-    caches.match(req).then(function (hit) {
-      if (hit) return hit;
-      return fetch(req).catch(function () {
-        if (req.mode === 'navigate') return caches.match('index.html');
-      });
-    })
-  );
+  if (req.mode === 'navigate') {
+    e.respondWith(fetch(req).then(function (res) { return put(req, res); }).catch(function () {
+      return caches.match(req).then(function (hit) { return hit || caches.match('/stretch/'); });
+    }));
+    return;
+  }
+  e.respondWith(caches.match(req).then(function (hit) {
+    return hit || fetch(req).then(function (res) { return put(req, res); });
+  }));
 });

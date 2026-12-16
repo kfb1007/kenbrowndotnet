@@ -34,4 +34,12 @@ const { Content } = await render(reference);
 		</dl>
 	</Fragment>
 	<Content />
+	<div slot="after" class="mt-14 border-t border-line pt-10 text-center">
+		<a
+			href={reference.data.referenceUrl}
+			class="inline-flex w-full items-center justify-center gap-3 rounded-lg bg-accent px-8 py-5 font-sans text-xl font-semibold text-paper transition-colors hover:bg-ink sm:w-auto sm:min-w-[22rem]"
+		>
+			{reference.data.linkLabel ?? 'Open it'} <span aria-hidden="true">→</span>
+		</a>
+	</div>
 </Post>

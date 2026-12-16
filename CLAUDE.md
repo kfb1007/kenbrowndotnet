@@ -69,7 +69,7 @@ is the URL slug and is permanent once published.
 - `trips`: `src/content/trips/<slug>.md` at `/trips/<slug>/`. The home page
   shows the three newest.
 - `references`: `src/content/references/<slug>.md` at `/references/<slug>/`, listed on `/references/`, shown as "Other Stuff" (in the header nav)
-  (Flourishing Flashcards and the Post-Hike Back Routine). Their apps are
+  (Flourishing Flashcards and Back Stretching Routines for Hiking; `linkLabel` sets the text of the large button at the end of each post). Their apps are
   static HTML in `public/flashcards/flourishing/` and `public/stretch/` (moved
   from stretch.kenbrown.net in Dec 2026; its service worker is scoped to
   `/stretch/`, so bump `CACHE` in `public/stretch/sw.js` when you change a file).

@@ -32,6 +32,8 @@ const references = defineCollection({
   loader: glob({ base: "./src/content/references", pattern: "**/*.{md,mdx}" }),
   schema: baseSchema.extend({
     referenceUrl: z.string().url(),
+    // Text of the large button at the end of the post (default "Open it").
+    linkLabel: z.string().optional(),
     category: z.string().optional(),
     tags: z.array(z.string()).optional(),
   }),

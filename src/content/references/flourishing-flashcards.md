@@ -4,6 +4,7 @@ description: "Want to be happy? First learn the terms. Fifty flashcards on happi
 pubDate: 2026-11-11T09:00:00.000-05:00
 heroImage: /images/flourishing-flashcards.webp
 referenceUrl: https://kenbrown.net/flashcards/flourishing/
+linkLabel: Open the flashcard deck
 category: philosophy
 tags:
   - philosophy

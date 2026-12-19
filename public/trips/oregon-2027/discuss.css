@@ -64,3 +64,10 @@ details.add form{display:grid;gap:10px;margin-top:6px}
 .eye.on .slash{display:inline}
 
 .fine{flex-basis:100%;margin:6px 0 0;font-size:.85rem;opacity:.75}
+
+.mention{font-weight:600;color:var(--accent);background:rgba(255,122,61,.14);border-radius:4px;padding:0 3px}
+.mention.me{background:rgba(255,122,61,.32)}
+.mlist{display:flex;flex-direction:column;margin-top:4px;border:1px solid rgba(128,128,128,.4);border-radius:10px;overflow:hidden;max-width:20rem;background:var(--card,Canvas)}
+.mlist[hidden]{display:none}
+.mopt{font:inherit;text-align:left;padding:8px 12px;border:0;background:transparent;color:inherit;cursor:pointer}
+.mopt.on,.mopt:hover{background:rgba(255,122,61,.22)}

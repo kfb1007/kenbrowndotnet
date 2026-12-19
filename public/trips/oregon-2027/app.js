@@ -129,7 +129,7 @@ $("days").onclick=e=>{const b=e.target.closest("button");if(!b)return;const d=+b
  go(S.findIndex(s=>s.d==d),true)};
 $("dots").onclick=e=>{const b=e.target.closest("b");if(b)go(+b.dataset.i,true)};
 
-addEventListener("keydown",e=>{if(e.target.closest("button"))return;if(e.key=="ArrowRight")$("next").click();else if(e.key=="ArrowLeft")$("prev").click();else if(e.key==" "){e.preventDefault();$("play").click()}});
+addEventListener("keydown",e=>{if(e.target.closest("button,input,textarea,select,summary,[contenteditable]"))return;if(e.ctrlKey||e.metaKey||e.altKey)return;if(e.key=="ArrowRight")$("next").click();else if(e.key=="ArrowLeft")$("prev").click();else if(e.key==" "){e.preventDefault();$("play").click()}});
 matchMedia("(prefers-color-scheme: dark)").addEventListener("change",()=>{land.setStyle({fillColor:css("--land")});cty.setStyle({color:css("--county")})});
 new MutationObserver(()=>{land.setStyle({fillColor:css("--land")});cty.setStyle({color:css("--county")});brd.setStyle({color:css("--state")});lake.setStyle({color:css("--lake"),fillColor:css("--lake")})}).observe(document.documentElement,{attributes:true,attributeFilter:["data-theme"]});
 sync();

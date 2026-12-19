@@ -72,3 +72,18 @@ export async function notifyQuestion(e: MailEnv, origin: string, kind: "added" |
 		: `The group question is decided:\n\n${title}\n\nDecision: ${decision}\n\nSee it here: ${origin}/trips/oregon-2027/#questions`;
 	await send(e, origin, rows.results.map((r) => ({ to: r.email, token: r.token, subject: oneLine(subject), text })));
 }
+
+const reEsc = (t: string) => t.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+
+/** Tell subscribers who were tagged with @Name in a comment (not the author, not people already told of a reply). */
+export async function notifyMentions(e: MailEnv, origin: string, poster: string, skip: string[], name: string, body: string) {
+	if (!mailOn(e) || !body.includes("@")) return;
+	const rows = await e.DB.prepare("SELECT voter_id, name, email, token FROM subscribers WHERE active = 1").all<{ voter_id: string; name: string; email: string; token: string }>();
+	const hit = rows.results.filter((r) => r.voter_id !== poster && !skip.includes(r.voter_id) && r.name &&
+		new RegExp("(^|[^\\w])@" + reEsc(r.name) + "(?![\\w])", "i").test(body));
+	await send(e, origin, hit.map((r) => ({
+		to: r.email, token: r.token,
+		subject: oneLine(`${name} tagged you (Oregon trip)`),
+		text: `${name} tagged you:\n\n${snip(body)}\n\nRead and reply: ${page(origin)}`,
+	})));
+}

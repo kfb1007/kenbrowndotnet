@@ -6,7 +6,7 @@
 // Both are Worker secrets; neither is in the repo or in any page.
 import type { APIRoute } from "astro";
 import { env } from "cloudflare:workers";
-import { mailOn, validEmail, newToken, maskEmail, notifyReply, notifyQuestion, type MailEnv } from "../../utils/trip-mail";
+import { mailOn, validEmail, newToken, maskEmail, notifyReply, notifyMentions, notifyQuestion, type MailEnv } from "../../utils/trip-mail";
 
 export const prerender = false;
 
@@ -158,6 +158,7 @@ export const POST: APIRoute = async ({ request, locals }) => {
 		const id = crypto.randomUUID();
 		await e.DB.prepare("INSERT INTO comments (id, parent_id, ref, voter_id, name, body, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)").bind(id, parent, parent ? null : ref, voter, name, body, now).run();
 		if (parent) await bg(notifyReply(e, siteOrigin, targets, voter, name, body));
+		await bg(notifyMentions(e, siteOrigin, voter, parent ? targets : [], name, body));
 		return json({ ok: true, id });
 	}
 
@@ -222,9 +223,13 @@ export const POST: APIRoute = async ({ request, locals }) => {
 		if (!needPerson()) return fail(400, "Add your name first.");
 		const email = clean(b.email, 254).toLowerCase();
 		if (!validEmail(email)) return fail(400, "That does not look like an email address.");
+		try {
 		await e.DB.prepare(
 			"INSERT INTO subscribers (voter_id, name, email, token, created_at, active) VALUES (?, ?, ?, ?, ?, 1) ON CONFLICT(voter_id) DO UPDATE SET name = excluded.name, email = excluded.email, active = 1",
 		).bind(voter, name, email, newToken(), now).run();
+		} catch {
+			return fail(503, "Email updates are not ready yet. Try again later.");
+		}
 		return json({ ok: true, email: maskEmail(email) });
 	}
 	if (action === "unsubscribe_me") {

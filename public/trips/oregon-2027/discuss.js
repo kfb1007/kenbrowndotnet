@@ -239,19 +239,78 @@ function renderQuestions() {
       h("div", {}, h("button", { type: "submit", class: "small primary" }, "Add question")))));
 }
 
+/* @mentions: names come from people who have posted or voted */
+const knownNames = () => {
+  const seen = new Map();
+  const add = (n) => { if (n && typeof n === "string") { const k = n.trim().toLowerCase(); if (k && !seen.has(k)) seen.set(k, n.trim()); } };
+  data.comments.forEach((c) => { if (!c.deleted) add(c.name); });
+  data.questions.forEach((q) => q.options.forEach((o) => o.voters.forEach(add)));
+  add(me.name);
+  return [...seen.values()];
+};
+const reEsc = (t) => t.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+function bodyNodes(text) {
+  const names = knownNames().sort((a, b) => b.length - a.length);
+  if (!names.length) return [text];
+  const re = new RegExp("(^|[^\\w])@(" + names.map(reEsc).join("|") + ")(?![\\w])", "gi");
+  const out = []; let i = 0, m;
+  while ((m = re.exec(text))) {
+    const at = m.index + m[1].length;
+    if (at > i) out.push(text.slice(i, at));
+    out.push(h("span", { class: "mention" + (m[2].toLowerCase() === me.name.trim().toLowerCase() ? " me" : "") }, "@" + m[2]));
+    i = at + 1 + m[2].length;
+  }
+  if (i < text.length) out.push(text.slice(i));
+  return out;
+}
+function attachMentions(ta) {
+  const list = h("div", { class: "mlist", role: "listbox", hidden: true });
+  let items = [], idx = 0;
+  const close = () => { list.hidden = true; items = []; };
+  const pick = (name) => {
+    const pos = ta.selectionStart, before = ta.value.slice(0, pos), after = ta.value.slice(pos);
+    const m = /(^|\s)@([^\n@]{0,40})$/.exec(before); if (!m) return close();
+    const start = before.length - m[2].length - 1;
+    ta.value = before.slice(0, start) + "@" + name + " " + after;
+    const np = start + name.length + 2; ta.setSelectionRange(np, np); close(); ta.focus();
+  };
+  const paint = () => list.replaceChildren(...items.map((n, i) => h("button", { type: "button", role: "option", class: "mopt" + (i === idx ? " on" : ""), "aria-selected": i === idx ? "true" : "false", onmousedown: (e) => { e.preventDefault(); pick(n); } }, "@" + n)));
+  const update = () => {
+    const before = ta.value.slice(0, ta.selectionStart), m = /(^|\s)@([^\n@]{0,40})$/.exec(before);
+    if (!m) return close();
+    const q = m[2].toLowerCase(), mine = me.name.trim().toLowerCase();
+    items = knownNames().filter((n) => n.toLowerCase() !== mine && n.toLowerCase().startsWith(q)).slice(0, 6);
+    if (!items.length) return close();
+    idx = Math.min(idx, items.length - 1); paint(); list.hidden = false;
+  };
+  ta.addEventListener("input", update);
+  ta.addEventListener("click", update);
+  ta.addEventListener("blur", () => setTimeout(close, 120));
+  ta.addEventListener("keydown", (e) => {
+    if (list.hidden) return;
+    if (e.key === "ArrowDown") { e.preventDefault(); idx = (idx + 1) % items.length; paint(); }
+    else if (e.key === "ArrowUp") { e.preventDefault(); idx = (idx - 1 + items.length) % items.length; paint(); }
+    else if (e.key === "Enter" || e.key === "Tab") { e.preventDefault(); pick(items[idx]); }
+    else if (e.key === "Escape") { e.preventDefault(); close(); }
+  });
+  ta.setAttribute("aria-autocomplete", "list");
+  return list;
+}
+
 /* discussion */
 function renderDiscussion() {
   const box = $("dcompose");
   if (!joined()) box.replaceChildren(h("p", { class: "lock" }, "Join above to post."));
   else {
-    const ta = h("textarea", { id: "c-body", "data-key": "c-body", maxlength: 2000, required: true, placeholder: "Question, suggestion or note for the group" });
+    const ta = h("textarea", { id: "c-body", "data-key": "c-body", maxlength: 2000, required: true, placeholder: "Question, suggestion or note for the group. Type @ to tag someone." });
+    const mlist = attachMentions(ta);
     box.replaceChildren(h("form", { class: "panel", onsubmit: async (e) => {
       e.preventDefault();
       const r = await api("comment", { body: ta.value });
       if (!r.ok) return say(r.error, "err");
       ta.value = ""; say("Posted."); await load();
     } },
-      h("div", {}, h("label", { for: "c-body" }, "Your comment"), ta),
+      h("div", {}, h("label", { for: "c-body" }, "Your comment"), ta, mlist),
       h("div", {}, h("button", { type: "submit", class: "primary" }, "Post"))));
   }
 
@@ -260,7 +319,7 @@ function renderDiscussion() {
   const node = (c, isReply) => {
     const el = h("div", { class: "cm", id: "c-" + c.id });
     el.append(h("div", { class: "meta" }, c.deleted ? null : h("b", {}, c.name), h("span", {}, when(c.created_at)),));
-    el.append(c.deleted ? h("p", { class: "body gone" }, "Deleted") : h("p", { class: "body" }, c.body));
+    el.append(c.deleted ? h("p", { class: "body gone" }, "Deleted") : h("p", { class: "body" }, bodyNodes(c.body)));
     const acts = h("div", { class: "acts" });
     if (!c.deleted && joined() && !isReply) acts.append(h("button", { type: "button", class: "small quiet", onclick: () => { replyOpen = replyOpen === c.id ? null : c.id; renderDiscussion(); } }, "Reply"));
     if (!c.deleted && (c.mine || admin)) acts.append(h("button", { type: "button", class: "small quiet danger", onclick: async () => {
@@ -271,12 +330,13 @@ function renderDiscussion() {
     if (acts.children.length) el.append(acts);
     if (!isReply && replyOpen === c.id) {
       const ta = h("textarea", { id: "r-" + c.id, "data-key": "r-" + c.id, maxlength: 2000, required: true, "aria-label": "Your reply" });
+      const rlist = attachMentions(ta);
       el.append(h("form", { onsubmit: async (e) => {
         e.preventDefault();
         const r = await api("comment", { body: ta.value, parent: c.id });
         if (!r.ok) return say(r.error, "err");
         replyOpen = null; say("Posted."); await load();
-      } }, ta, h("div", {}, h("button", { type: "submit", class: "small primary" }, "Send reply"))));
+      } }, ta, rlist, h("div", {}, h("button", { type: "submit", class: "small primary" }, "Send reply"))));
     }
     if (!isReply) { const rs = replies(c.id); if (rs.length) el.append(h("div", { class: "re" }, rs.map((x) => node(x, true)))); }
     return el;

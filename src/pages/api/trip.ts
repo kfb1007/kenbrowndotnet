@@ -95,8 +95,13 @@ export const POST: APIRoute = async ({ request }) => {
 	const recent = await e.DB.prepare("SELECT COUNT(*) AS n FROM auth_fails WHERE ip = ? AND ts > ?").bind(ip, now - FAIL_WINDOW).first<{ n: number }>();
 	if ((recent?.n ?? 0) >= FAIL_LIMIT) return fail(429, "Too many wrong passcodes. Try again in 10 minutes.");
 
-	const admin = typeof b.admin === "string" && b.admin !== "" && (await same(b.admin, e.TRIP_ADMIN));
-	const member = admin || (typeof b.passcode === "string" && (await same(b.passcode, e.TRIP_PASSCODE)));
+	// Stray spaces from pasting are ignored on both sides. The organizer passcode also works as a trip passcode.
+	const given = typeof b.passcode === "string" ? b.passcode.trim() : "";
+	const givenAdmin = typeof b.admin === "string" ? b.admin.trim() : "";
+	const tripPass = e.TRIP_PASSCODE.trim();
+	const adminPass = e.TRIP_ADMIN.trim();
+	const admin = givenAdmin !== "" && (await same(givenAdmin, adminPass));
+	const member = admin || (given !== "" && ((await same(given, tripPass)) || (await same(given, adminPass))));
 	if (!member) {
 		await e.DB.batch([
 			e.DB.prepare("INSERT INTO auth_fails (ip, ts) VALUES (?, ?)").bind(ip, now),

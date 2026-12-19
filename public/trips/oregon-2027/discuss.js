@@ -30,6 +30,25 @@ const h = (tag, props = {}, ...kids) => {
   return e;
 };
 
+/* Passcode field with an eye button that shows or hides what was typed. */
+const SVGNS = "http://www.w3.org/2000/svg";
+function eye(input) {
+  const mk = (t, a) => { const e = document.createElementNS(SVGNS, t); for (const k in a) e.setAttribute(k, a[k]); return e; };
+  const svg = mk("svg", { viewBox: "0 0 24 24", width: "22", height: "22", fill: "none", stroke: "currentColor", "stroke-width": "2", "stroke-linecap": "round", "stroke-linejoin": "round", "aria-hidden": "true" });
+  svg.append(mk("path", { d: "M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z" }), mk("circle", { cx: "12", cy: "12", r: "3" }), mk("path", { class: "slash", d: "M3 3l18 18" }));
+  const b = h("button", { type: "button", class: "eye", "aria-label": "Show passcode", "aria-pressed": "false", title: "Show passcode" }, svg);
+  b.addEventListener("click", () => {
+    const show = input.type === "password";
+    input.type = show ? "text" : "password";
+    b.setAttribute("aria-pressed", show ? "true" : "false");
+    b.setAttribute("aria-label", show ? "Hide passcode" : "Show passcode");
+    b.title = show ? "Hide passcode" : "Show passcode";
+    b.classList.toggle("on", show);
+    input.focus({ preventScroll: true });
+  });
+  return h("div", { class: "pw" }, input, b);
+}
+
 /* messages */
 let toastTimer = 0;
 function say(text, kind = "ok") {
@@ -104,11 +123,12 @@ function renderJoin() {
   const box = $("joinbox");
   if (!joined()) {
     const pass = h("input", { id: "j-pass", type: "password", autocomplete: "off", "data-key": "j-pass" });
+    const passBox = eye(pass);
     const name = h("input", { id: "j-name", type: "text", maxlength: 40, autocomplete: "nickname", "data-key": "j-name", value: me.name });
     const go = h("button", { type: "submit", class: "primary" }, "Join");
     const f = h("form", { class: "panel", onsubmit: async (e) => {
       e.preventDefault();
-      const n = name.value.trim(), p = pass.value;
+      const n = name.value.trim(), p = pass.value.trim();
       if (!n) return say("Add your name first.", "err");
       me.name = n; me.pass = p; go.disabled = true;
       const r = await api("check");
@@ -118,7 +138,7 @@ function renderJoin() {
     } },
       h("p", { class: "lede" }, "Reading is open to everyone. To vote or post, enter the trip passcode Ken gave you and the name to show."),
       h("div", { class: "row" },
-        h("div", {}, h("label", { for: "j-pass" }, "Trip passcode"), pass),
+        h("div", {}, h("label", { for: "j-pass" }, "Trip passcode"), passBox),
         h("div", {}, h("label", { for: "j-name" }, "Your name"), name),
         h("div", {}, go)));
     box.replaceChildren(f);
@@ -130,12 +150,12 @@ function renderJoin() {
       : h("details", { class: "add", "data-key": "org" }, h("summary", {}, "Organizer"),
           h("form", { onsubmit: async (e) => {
             e.preventDefault();
-            const v = $("o-pass").value; if (!v) return;
+            const v = $("o-pass").value.trim(); if (!v) return;
             admin = v;
             const r = await api("check");
             if (r.ok && r.admin) { ss.set("trip27.admin", v); say("Organizer tools on."); render(true); }
             else { admin = ""; say("That is not the organizer passcode.", "err"); }
-          } }, h("label", { for: "o-pass" }, "Organizer passcode"), h("input", { id: "o-pass", type: "password", autocomplete: "off" }), h("button", { type: "submit", class: "small" }, "Unlock")));
+          } }, h("label", { for: "o-pass" }, "Organizer passcode"), eye(h("input", { id: "o-pass", type: "password", autocomplete: "off" })), h("button", { type: "submit", class: "small" }, "Unlock")));
     box.replaceChildren(h("div", { class: "panel" },
       h("form", { class: "row", onsubmit: (e) => { e.preventDefault(); const n = name.value.trim(); if (!n) return; me.name = n; ls.set(K.name, n); say("Name saved."); render(true); } },
         h("div", {}, h("label", { for: "j-name" }, "Posting as"), name), h("div", {}, save),

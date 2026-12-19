@@ -55,3 +55,10 @@ details.add form{display:grid;gap:10px;margin-top:6px}
 .toast{position:fixed;left:16px;bottom:16px;right:16px;max-width:460px;z-index:2000;background:var(--band);color:var(--bandink);border-radius:10px;padding:12px 16px;box-shadow:0 4px 18px #0005}
 .toast.err{background:#8d1d17;color:#fff}
 .toast[hidden]{display:none}
+.pw{position:relative}
+.pw input{padding-right:52px}
+.pw .eye{position:absolute;top:0;right:0;width:48px;min-height:44px;height:100%;padding:0;display:grid;place-items:center;background:transparent;border:0;border-radius:0 10px 10px 0;color:var(--soft)}
+.pw .eye:hover{color:var(--ink)}
+.pw .eye.on{color:var(--accent)}
+.eye .slash{display:none}
+.eye.on .slash{display:inline}

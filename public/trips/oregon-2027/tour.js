@@ -1,14 +1,15 @@
-/* First-visit tour of the Oregon trip page. Shows once, then "Take the tour" in the header replays it.
+/* Tour of the Oregon trip page. Shows on every visit until the person ticks "Don't show me this tour again";
+   "Take the tour" in the header always replays it.
    No inline styles: the card is docked by CSS and the highlighted part gets a class. */
 (() => {
-const KEY = "trip27.tour";
+const KEY = "trip27.tour.off";
 const get = () => { try { return localStorage.getItem(KEY); } catch { return null; } };
-const set = () => { try { localStorage.setItem(KEY, "done"); } catch {} };
+const set = (on) => { try { if (on) localStorage.setItem(KEY, "1"); else localStorage.removeItem(KEY); } catch {} };
 const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const $ = (s) => document.querySelector(s);
 
 const STEPS = [
-  { at: "#join", title: "Sign in with the trip code", text: "Start here. Anyone can read, but to vote or comment you enter the trip passcode Ken gave you and the name to show, then press Join. The eye button lets you check what you typed. You can also add an email to hear about replies and new questions." },
+  { at: "#join", title: "Sign in with the trip code", text: "Start here. Anyone can read, but to vote or comment you enter the trip passcode Ken gave you and the name to show, then press Join. The eye button lets you check what you typed. You also add your email so you hear about replies, tags and new questions." },
   { at: ".controls", title: "Watch the trip", text: "Press Play to follow the route stop by stop, or use Back and Next to step through at your own pace. The numbered pins are the stops." },
   { at: "#days", title: "Jump to any day", text: "Pick a day to fly the map there, or choose Whole trip to see everything at once." },
   { at: "#card", title: "Every stop has a card", text: "It shows the photo, timing, hike stats and what comes next." },
@@ -23,16 +24,15 @@ function el(tag, cls, text) { const e = document.createElement(tag); if (cls) e.
 
 function clear() { if (hl) { hl.classList.remove("tour-hl"); hl = null; } }
 
-function close(markDone) {
+function close() {
   clear();
   if (card) { card.remove(); card = null; }
   document.removeEventListener("keydown", onKey, true);
-  if (markDone) set();
   if (opener && document.contains(opener)) opener.focus({ preventScroll: true });
 }
 
 function onKey(e) {
-  if (e.key === "Escape") { e.preventDefault(); close(true); }
+  if (e.key === "Escape") { e.preventDefault(); close(); }
 }
 
 function show(n) {
@@ -47,13 +47,13 @@ function show(n) {
   const last = i === STEPS.length - 1;
   const next = el("button", "primary", last ? "Done" : "Next");
   next.type = "button";
-  next.addEventListener("click", () => (last ? close(true) : show(i + 1)));
+  next.addEventListener("click", () => (last ? close() : show(i + 1)));
   const back = el("button", "", "Back");
   back.type = "button"; back.disabled = i === 0;
   back.addEventListener("click", () => show(i - 1));
   const skip = el("button", "quiet", "Skip tour");
   skip.type = "button";
-  skip.addEventListener("click", () => close(true));
+  skip.addEventListener("click", () => close());
 
   const fresh = el("div", "tour", null);
   fresh.setAttribute("role", "dialog");
@@ -64,7 +64,11 @@ function show(n) {
   const text = el("p", "tour-x", s.text); text.id = "tour-text";
   const row = el("div", "tour-r", null);
   row.append(skip, back, next);
-  fresh.append(count, title, text, row);
+  const off = el("label", "tour-off", null);
+  const box = el("input", "", null); box.type = "checkbox"; box.checked = !!get();
+  box.addEventListener("change", () => set(box.checked));
+  off.append(box, document.createTextNode(" Don't show me this tour again"));
+  fresh.append(count, title, text, row, off);
   if (card) card.replaceWith(fresh); else document.body.append(fresh);
   card = fresh;
   next.focus({ preventScroll: true });

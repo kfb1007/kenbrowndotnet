@@ -11,3 +11,5 @@
 .tour-r .primary{background:var(--accent);border-color:var(--accent);color:#1a0d05}
 .tour-r button:disabled{opacity:.45;cursor:default}
 @media(max-width:600px){.tour{left:8px;right:8px;bottom:8px;width:auto}}
+.tour-off{display:flex;gap:8px;align-items:center;margin:10px 0 0;font-size:14px;color:var(--soft);cursor:pointer}
+.tour-off input{width:18px;height:18px;margin:0;accent-color:var(--accent)}

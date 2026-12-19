@@ -97,32 +97,31 @@ function renderJoin() {
     const passBox = eye(pass);
     const name = h("input", { id: "j-name", type: "text", maxlength: 40, autocomplete: "nickname", "data-key": "j-name", value: me.name });
     const go = h("button", { type: "submit", class: "primary" }, "Join");
-    const mail = h("input", { id: "j-mail", type: "email", maxlength: 254, autocomplete: "email", placeholder: "optional", "data-key": "j-mail" });
+    const mail = h("input", { id: "j-mail", type: "email", maxlength: 254, autocomplete: "email", required: !!data.mail, "data-key": "j-mail" });
     const f = h("form", { class: "panel", onsubmit: async (e) => {
       e.preventDefault();
       const n = name.value.trim(), p = pass.value.trim();
       if (!n) return say("Add your name first.", "err");
+      const em = mail.value.trim();
+      if (data.mail && !em) return say("Add your email to join.", "err");
       me.name = n; me.pass = p; go.disabled = true;
       const r = await api("check");
+      if (r.ok && data.mail) {
+        const m = await api("subscribe", { email: em });
+        if (!m.ok) { go.disabled = false; me.pass = ""; return say(m.error || "That email did not work.", "err"); }
+        say("You're in. Emails will go to " + m.email + ".");
+      } else if (r.ok) say("You're in. Welcome, " + n + ".");
       go.disabled = false;
-      if (r.ok) {
-        ls.set(K.name, n); ls.set(K.pass, p);
-        const em = mail.value.trim();
-        if (em && data.mail) {
-          const m = await api("subscribe", { email: em });
-          say(m.ok ? "You're in. Emails will go to " + m.email + "." : "You're in, but the email was not saved: " + (m.error || "try again below."), m.ok ? "ok" : "err");
-        } else say("You're in. Welcome, " + n + ".");
-        load(); render(true);
-      }
+      if (r.ok) { ls.set(K.name, n); ls.set(K.pass, p); load(); render(true); }
       else { me.pass = ""; say(r.error || "That did not work.", "err"); }
     } },
       h("p", { class: "lede" }, "Reading is open to everyone. To vote or post, enter the trip passcode Ken gave you and the name to show."),
       h("div", { class: "row" },
         h("div", {}, h("label", { for: "j-pass" }, "Trip passcode"), passBox),
         h("div", {}, h("label", { for: "j-name" }, "Your name"), name),
-        data.mail ? h("div", {}, h("label", { for: "j-mail" }, "Email (optional)"), mail) : null,
+        data.mail ? h("div", {}, h("label", { for: "j-mail" }, "Email"), mail) : null,
         h("div", {}, go)),
-      data.mail ? h("p", { class: "fine" }, "Add an email to hear when someone replies to you or a new question is added. Only Ken can see it, it is never shown on the page, and every email has an unsubscribe link.") : null);
+      data.mail ? h("p", { class: "fine" }, "Your email is required so you hear about replies, tags and new questions. Only Ken can see it, it is never shown on the page, and every email has an unsubscribe link.") : null);
     box.replaceChildren(f);
   } else {
     const name = h("input", { id: "j-name", type: "text", maxlength: 40, "data-key": "j-name", value: me.name });
@@ -166,7 +165,7 @@ function mailRow() {
     say(r.ok ? "Done. Emails will go to " + r.email + "." : (r.error || "That did not work."), r.ok ? "ok" : "err");
     if (r.ok) load();
   } },
-    h("div", {}, h("label", { for: "m-mail" }, "Email me about replies and new questions (optional)"), em),
+    h("div", {}, h("label", { for: "m-mail" }, "Email me about replies, tags and new questions"), em),
     h("div", {}, h("button", { type: "submit", class: "small" }, "Save email")),
     h("p", { class: "fine" }, "Only Ken can see it, it is never shown on the page, and every email has an unsubscribe link."));
 }

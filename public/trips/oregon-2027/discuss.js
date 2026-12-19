@@ -116,7 +116,7 @@ function renderJoin() {
     const name = h("input", { id: "j-name", type: "text", maxlength: 40, "data-key": "j-name", value: me.name });
     const save = h("button", { type: "submit", class: "small" }, "Save name");
     const org = admin ? organizerPanel() : h("details", { class: "add", "data-key": "org" }, h("summary", {}, "Organizer"),
-      h("form", { onsubmit: async (e) => {
+      h("form", { class: "acct-org", onsubmit: async (e) => {
         e.preventDefault();
         const v = $("o-pass").value.trim(); if (!v) return;
         admin = v;
@@ -124,16 +124,16 @@ function renderJoin() {
         if (r.ok) { ss.set("trip27.admin", v); await loadInvites(); say("Organizer tools on."); render(true); }
         else { admin = ""; say("That is not the organizer passcode.", "err"); }
       } }, h("label", { for: "o-pass" }, "Organizer passcode"), eye(h("input", { id: "o-pass", type: "password", autocomplete: "off" })), h("button", { type: "submit", class: "small" }, "Unlock")));
-    box.replaceChildren(h("div", { class: "panel" },
-      h("form", { class: "row", onsubmit: async (e) => {
-        e.preventDefault(); const n = name.value.trim(); if (!n) return;
-        const r = await api("set_name", { name: n });
-        if (r.ok) { say("Name saved."); await load(); } else say(r.error || "That did not work.", "err");
-      } },
-        h("div", {}, h("label", { for: "j-name" }, "Posting as"), name), h("div", {}, save),
-        h("div", {}, h("button", { type: "button", class: "small quiet", onclick: async () => { await api("logout"); admin = ""; ss.del("trip27.admin"); invites = []; await load(); render(true); } }, "Sign out"))),
+    box.replaceChildren(h("div", { class: "panel acct" },
+      h("div", { class: "acct-top" },
+        h("form", { class: "acct-name", onsubmit: async (e) => {
+          e.preventDefault(); const n = name.value.trim(); if (!n) return;
+          const r = await api("set_name", { name: n });
+          if (r.ok) { say("Name saved."); await load(); } else say(r.error || "That did not work.", "err");
+        } }, h("div", { class: "grow" }, h("label", { for: "j-name" }, "Signed in as"), name), save),
+        h("button", { type: "button", class: "small quiet", onclick: async () => { await api("logout"); admin = ""; ss.del("trip27.admin"); invites = []; await load(); render(true); } }, "Sign out")),
       mailRow(),
-      org));
+      h("div", { class: "acct-sec" }, org)));
   }
 }
 
@@ -172,14 +172,14 @@ function organizerPanel() {
 function mailRow() {
   if (!data.mail) return null;
   if (data.email) {
-    return h("div", { class: "who" }, h("span", {}, "Email updates go to " + data.email + "."),
+    return h("div", { class: "who acct-sec" }, h("span", {}, "Email updates go to " + data.email + "."),
       h("button", { type: "button", class: "small quiet", onclick: async () => {
         const r = await api("unsubscribe_me");
         say(r.ok ? "Email updates are off." : (r.error || "That did not work."), r.ok ? "ok" : "err");
         load();
       } }, "Stop emails"));
   }
-  return h("div", { class: "who" }, h("span", {}, "Email updates are off."),
+  return h("div", { class: "who acct-sec" }, h("span", {}, "Email updates are off."),
     h("button", { type: "button", class: "small quiet", onclick: async () => {
       const r = await api("subscribe");
       say(r.ok ? "Email updates are on." : (r.error || "That did not work."), r.ok ? "ok" : "err");

@@ -76,3 +76,21 @@ details.add form{display:grid;gap:10px;margin-top:6px}
 .invites h3{margin:0 0 6px;font-size:1rem}
 .invites ul{margin:0 0 8px;padding-left:1.1rem}
 .invites li{margin:4px 0}
+
+/* signed-in account panel */
+.acct{display:grid;gap:0}
+.acct-top{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px;padding-bottom:14px}
+.acct-name{display:flex;align-items:flex-end;gap:8px;flex:1 1 20rem;max-width:32rem}
+.acct-name .grow{flex:1;min-width:0}
+.acct button.small{min-height:44px;padding:0 14px;white-space:nowrap}
+.acct-sec{border-top:1px solid var(--line);padding:12px 0 0;margin:0 0 12px}
+.acct-sec:last-child{margin-bottom:0}
+.acct .who{min-height:44px}
+.acct details.add{margin:0}
+.acct details.add summary{min-height:36px}
+details.add form.acct-org{grid-template-columns:minmax(0,1fr) auto;align-items:end;gap:8px 8px;max-width:32rem}
+.acct-org label{grid-column:1/-1;margin:0}
+.acct-org .pw{min-width:0}
+.acct .invites{border-top:1px solid var(--line);padding-top:12px;margin-top:8px}
+.invites .fine{margin:0 0 12px}
+.invites .row button{min-height:44px}

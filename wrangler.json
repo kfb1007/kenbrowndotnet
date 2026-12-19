@@ -10,6 +10,14 @@
 		"binding": "ASSETS",
 		"not_found_handling": "404-page"
 	},
+	"d1_databases": [
+		{
+			"binding": "DB",
+			"database_name": "kenbrown-trips",
+			"database_id": "00000000-0000-0000-0000-000000000000",
+			"migrations_dir": "migrations"
+		}
+	],
 	"observability": {
 		"enabled": true
 	},

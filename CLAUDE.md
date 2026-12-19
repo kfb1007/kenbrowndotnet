@@ -6,8 +6,8 @@ Guidance for Claude Code when working in this repository.
 
 Ken Brown's personal site, kenbrown.net: a home page plus personal content
 (trips are moving here from kenbrownsecurity.com). Astro 7 with
-`@astrojs/cloudflare` 14, fully prerendered and deployed to Cloudflare Workers
-as static assets. Config is in `wrangler.json` and `astro.config.mjs`.
+`@astrojs/cloudflare` 14, fully prerendered (one exception: the trip discussion API, below) and
+deployed to Cloudflare Workers as static assets. Config is in `wrangler.json` and `astro.config.mjs`.
 
 **Design:** the same Editorial-Technical system as kenbrownsecurity.com
 (`kfb1007/ken-blog-astro`): warm paper `#f7f4ee`, ink `#1c1917`, oxblood
@@ -101,3 +101,19 @@ alt: A 5.6-mile loop from the Lehigh River bridge up the ridge and back.
   `_headers` allows them.
 - The site has no ClientRouter, so `trip-runtime.ts` initialises on load as
   well as on `astro:page-load`.
+
+## Oregon trip page with discussion and voting
+
+`public/trips/oregon-2027/` is a standalone static page (map, calendar, open
+questions, discussion), not an Astro page, so it must follow the CSP: no inline
+code, Leaflet is vendored in `vendor/`, and `app.js` applies `data-st`
+attributes through the CSSOM instead of `style=""`. User text is only ever set
+with `textContent`.
+
+It talks to `src/pages/api/trip.ts`, the one non-prerendered route. It uses the
+D1 binding `DB` (database `kenbrown-trips`, schema and the Friday seed in
+`migrations/`) and two Worker secrets set in the Cloudflare dashboard:
+`TRIP_PASSCODE` (shared by the travelers, needed to post and vote) and
+`TRIP_ADMIN` (the organizer: decide questions, delete). For local work put both
+in `.dev.vars` (gitignored) and run `npx wrangler d1 migrations apply
+kenbrown-trips --local` once. Preview versions share the production database.

@@ -117,15 +117,16 @@ function show(i){const s=S[i],ph=PH[s.p],d=DAYS[s.d];
  document.querySelectorAll("#cal .ev.stop").forEach(x=>x.classList.toggle("cur",+x.dataset.i==i))}
 function go(i,user){clearTimeout(timer);cancelAnimationFrame(anim);if(i<0||i>=S.length)return;
  const s=S[i],step=user?false:(i==cur+1);cur=i;
- const after=()=>{show(i);if(playing)timer=setTimeout(()=>{if(cur<S.length-1)go(cur+1);else{playing=false;sync()}},reduce?4500:3800)};
+ const NR=window.TRIPNARR;if(NR)NR.onGo(i);
+ const after=()=>{show(i);if(playing&&!(NR&&NR.on))timer=setTimeout(()=>{if(cur<S.length-1)go(cur+1);else{playing=false;sync()}},reduce?4500:3800)};
  const moveCam=cb=>{const b=dayBounds(s.d);if(s.d!=lastDay){lastDay=s.d;fly(b,cb)}else if(!map.getBounds().pad(-.05).contains(s.ll))fly(b,cb);else cb()};
  moveCam(()=>{if(step)grow(i,after);else{drawUpTo(i);after()}})}
-function sync(){$("play").textContent=playing?"Pause":(cur>=S.length-1?"Replay":"Play")}
-$("play").onclick=()=>{if(playing){playing=false;clearTimeout(timer)}else{playing=true;if(cur>=S.length-1){lastDay=-2;drawUpTo(-1);go(0,true)}else go(cur+1)}sync()};
+function sync(){const NR=window.TRIPNARR,pl=NR&&NR.on?NR.playing():playing;$("play").textContent=pl?"Pause":(cur>=S.length-1&&!(NR&&NR.on)?"Replay":"Play")}
+$("play").onclick=()=>{if(window.TRIPNARR&&TRIPNARR.on){TRIPNARR.toggle();return}if(playing){playing=false;clearTimeout(timer)}else{playing=true;if(cur>=S.length-1){lastDay=-2;drawUpTo(-1);go(0,true)}else go(cur+1)}sync()};
 $("next").onclick=()=>{playing=false;sync();go(Math.min(cur+1,S.length-1))};
 $("prev").onclick=()=>{playing=false;sync();go(Math.max(cur-1,0),true)};
 $("days").onclick=e=>{const b=e.target.closest("button");if(!b)return;const d=+b.dataset.d;
- if(d<0){playing=false;sync();clearTimeout(timer);lastDay=-2;map.flyToBounds(allB,{duration:reduce?0:1.2});drawUpTo(S.length-1);document.querySelectorAll("#days button").forEach(x=>x.setAttribute("aria-pressed",x===b));pins.forEach(p=>p.getElement()?.firstChild.classList.add("seen"));return}
+ if(d<0){if(window.TRIPNARR)TRIPNARR.pause();playing=false;sync();clearTimeout(timer);lastDay=-2;map.flyToBounds(allB,{duration:reduce?0:1.2});drawUpTo(S.length-1);document.querySelectorAll("#days button").forEach(x=>x.setAttribute("aria-pressed",x===b));pins.forEach(p=>p.getElement()?.firstChild.classList.add("seen"));return}
  go(S.findIndex(s=>s.d==d),true)};
 $("dots").onclick=e=>{const b=e.target.closest("b");if(b)go(+b.dataset.i,true)};
 
@@ -133,6 +134,6 @@ addEventListener("keydown",e=>{if(e.target.closest("button,input,textarea,select
 matchMedia("(prefers-color-scheme: dark)").addEventListener("change",()=>{land.setStyle({fillColor:css("--land")});cty.setStyle({color:css("--county")})});
 new MutationObserver(()=>{land.setStyle({fillColor:css("--land")});cty.setStyle({color:css("--county")});brd.setStyle({color:css("--state")});lake.setStyle({color:css("--lake"),fillColor:css("--lake")})}).observe(document.documentElement,{attributes:true,attributeFilter:["data-theme"]});
 sync();
-window.TRIPAPP={S,DAYS,C,go:i=>go(i,true),esc,dur,hm};
+window.TRIPAPP={S,DAYS,C,go:i=>go(i,true),step:i=>go(i),cur:()=>cur,sync,esc,dur,hm};
 setTimeout(()=>{lastDay=-2;go(0,true)},reduce?0:900);
 }

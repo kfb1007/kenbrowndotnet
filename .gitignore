@@ -226,3 +226,6 @@ dist
 # Engine binary cache (local patch in .claude/skills/impeccable/scripts/impeccable).
 **/.impeccable/engine/
 # impeccable-ignore-end
+
+# narration build cache
+tools/narration/cache/

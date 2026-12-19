@@ -1,0 +1,140 @@
+{
+  "voice": "onyx",
+  "stops": [
+    {
+      "i": 0,
+      "name": "Medford airport (MFR)",
+      "text": "Oregon and Northern California, August 12 to 16, 2027. Five days for Ken, Ben and Kate. Day 1, Thursday, August 12. Fly in, Upper Rogue. Medford airport. Land from San Francisco on United flight 2322. Collect bags, pick up the rental car and grab lunch in Medford. Plan on 11:34 AM to 12:49 PM."
+    },
+    {
+      "i": 1,
+      "name": "Natural Bridge",
+      "text": "Natural Bridge. Walk the river trail where the Rogue disappears into an old lava tube and pops back out. The hike is rated easy: 1.6 miles, 124 feet of climb, out and back, about 35 minutes. Plan on 1:53 PM to 2:38 PM."
+    },
+    {
+      "i": 2,
+      "name": "Rogue Gorge Viewpoint",
+      "text": "Rogue Gorge Viewpoint. Short paved loop over the lava chasm, then ice cream at Union Creek. The hike is rated easy: 0.3 miles, 16 feet of climb, loop, about 6 minutes. Plan on 2:43 PM to 3:13 PM."
+    },
+    {
+      "i": 3,
+      "name": "Meadow House, Prospect",
+      "text": "Meadow House, Prospect. Check in. Night 1 of 2. Check the host's check-in time. Arrive about 3:25 PM."
+    },
+    {
+      "i": 4,
+      "name": "Garfield Peak Trail",
+      "text": "Day 2, Friday, August 13. Crater Lake, west and rim. An early start: leave at 6:30 AM. Garfield Peak Trail. Climb above Rim Village before the crowds for the best lake view near the lodge. The hike is rated moderate: 3.6 miles, 1,079 feet of climb, out and back, about 2 hours 10 minutes. Plan on 7:30 AM to 9:40 AM."
+    },
+    {
+      "i": 5,
+      "name": "Discovery Point",
+      "text": "Discovery Point. Easy rim walk from Rim Village through wind-shaped old trees toward Wizard Island. The hike is rated easy: 2.2 miles, 308 feet of climb, out and back, about 57 minutes. Plan on 9:45 AM to 10:45 AM."
+    },
+    {
+      "i": 6,
+      "name": "Rim Village",
+      "text": "Rim Village. Lunch, visitor center and the lodge. Plan on 10:50 AM to 11:50 AM."
+    },
+    {
+      "i": 7,
+      "name": "Annie Creek Canyon",
+      "text": "Annie Creek Canyon. This stop is optional. Canyon loop with a creek and wildflowers from Mazama Village. The hike is rated moderate: 2.3 miles, 291 feet of climb, loop, about 58 minutes. Plan on 12:09 PM to 1:09 PM."
+    },
+    {
+      "i": 8,
+      "name": "Watchman Peak",
+      "text": "Watchman Peak. Walk up to the fire lookout and stay for sunset, about 8:10 PM. It gets crowded, so arrive early. The hike is rated moderate: 1.8 miles, 393 feet of climb, out and back, about 56 minutes. Plan on 7:15 PM to 8:40 PM."
+    },
+    {
+      "i": 9,
+      "name": "Meadow House, Prospect",
+      "text": "Meadow House, Prospect. Back for night 2 of 2. Arrive about 9:46 PM."
+    },
+    {
+      "i": 10,
+      "name": "Mount Scott Trail",
+      "text": "Day 3, Saturday, August 14. Crater Lake east, to the coast. An early start: leave at 5:45 AM. Mount Scott Trail. The park's highest point and the only spot where you see the whole lake at once. The hike is rated moderate: 4.4 miles, 1,276 feet of climb, out and back, about 2 hours 36 minutes. Plan on 7:00 AM to 9:40 AM."
+    },
+    {
+      "i": 11,
+      "name": "Plaikni Falls",
+      "text": "Plaikni Falls. Easy forest walk to a snowmelt waterfall. The hike is rated easy: 2 miles, 141 feet of climb, out and back, about 43 minutes. Plan on 9:56 AM to 10:41 AM."
+    },
+    {
+      "i": 12,
+      "name": "Sun Notch",
+      "text": "Sun Notch. Short climb to the best view of the Phantom Ship rock. The hike is rated easy: 0.8 miles, 127 feet of climb, loop, about 22 minutes. Plan on 10:54 AM to 11:19 AM."
+    },
+    {
+      "i": 13,
+      "name": "Pinnacles Overlook",
+      "text": "Pinnacles Overlook. This stop is optional. Volcanic spires in a canyon. Only if Pinnacles Road is open to cars. Skipping it saves about 42 minutes today. The hike is rated easy: 0.8 miles, 39 feet of climb, out and back, about 16 minutes. Plan on 11:40 AM to 12:00 PM."
+    },
+    {
+      "i": 14,
+      "name": "Stout Grove",
+      "text": "Stout Grove. Flat loop through some of the biggest old-growth redwoods, 15 minutes before Crescent City. The hike is rated easy: 0.6 miles, 32 feet of climb, loop, about 12 minutes. Plan on 4:44 PM to 5:29 PM."
+    },
+    {
+      "i": 15,
+      "name": "Crescent City rental",
+      "text": "Crescent City rental. Check in, one block from the ocean. Dinner in town. Arrive about 5:58 PM."
+    },
+    {
+      "i": 16,
+      "name": "Battery Point Lighthouse",
+      "text": "Battery Point Lighthouse. Sunset from the point , about 8:20 PM,, then back to the rental. The hike is rated easy: 0.5 miles, 62 feet of climb, out and back, about 13 minutes. Plan on 8:00 PM to 8:45 PM."
+    },
+    {
+      "i": 17,
+      "name": "Enderts Beach tide pools",
+      "text": "Day 4, Sunday, August 15. Tide pools, redwoods, Medford. An early start: leave at 5:35 AM. Enderts Beach tide pools. Low tide is at 5:37 AM. Steep trail from the end of Enderts Beach Road; bring headlamps. The trailhead is about 2 miles down that road from Highway 101. The hike is rated moderate: 1.3 miles, 160 feet of climb, out and back, about 32 minutes. Plan on 5:50 AM to 7:15 AM."
+    },
+    {
+      "i": 18,
+      "name": "Battery Point Lighthouse",
+      "text": "Battery Point Lighthouse. Walk out to the island while the tide is still low. The hike is rated easy: 0.5 miles, 62 feet of climb, out and back, about 13 minutes. Plan on 7:28 AM to 8:28 AM."
+    },
+    {
+      "i": 19,
+      "name": "Howland Hill Road",
+      "text": "Howland Hill Road. Slow gravel road through old-growth redwoods, coming out near Stout Grove. It is 5.2 miles, point to point: 36 minutes without stops, so allow an hour with photo stops. Check that it's open. Plan on 9:18 AM to 10:18 AM."
+    },
+    {
+      "i": 20,
+      "name": "Homewood Suites Medford",
+      "text": "Homewood Suites Medford. Free afternoon. Night 4, about 5 miles from the airport. Confirm the check-in time. Arrive about 1:18 PM."
+    },
+    {
+      "i": 21,
+      "name": "Lower Table Rock Trail",
+      "text": "Day 5, Monday, August 16. Medford, fly home. An early start: leave at 6:35 AM. Lower Table Rock Trail. This stop is optional. Climb onto a flat-topped mesa with Rogue Valley views. Go early; August gets hot. The hike is rated moderate: 6.3 miles, 810 feet of climb, out and back, about 2 hours 39 minutes. Plan on 7:00 AM to 9:40 AM."
+    },
+    {
+      "i": 22,
+      "name": "Homewood Suites Medford",
+      "text": "Homewood Suites Medford. Shower, pack and check out by 11:00 AM. Plan on 10:05 AM to 10:45 AM."
+    },
+    {
+      "i": 23,
+      "name": "Jacksonville",
+      "text": "Jacksonville. Gold-rush town: the 45-minute trolley tour or the free walking tour, then lunch. Plan on 11:02 AM to 1:32 PM."
+    },
+    {
+      "i": 24,
+      "name": "Rogue Jet Boat Adventures",
+      "text": "Rogue Jet Boat Adventures. Guided jet boat ride on the Rogue with Table Rock views. Call ahead to confirm the trip length and times. Plan on 2:00 PM to 4:00 PM."
+    },
+    {
+      "i": 25,
+      "name": "Kriselle Cellars",
+      "text": "Kriselle Cellars. This is the alternative to the jet boat: a winery by the Upper Table Rock trailhead. Then 16 minutes, 10 miles, to the airport, arriving about 3:45 PM. Plan on 1:59 PM to 3:29 PM."
+    },
+    {
+      "i": 26,
+      "name": "Medford airport (MFR)",
+      "text": "Medford airport. Return the car by 4:30 PM. United flight 5883 leaves at 6:34 PM, through San Francisco, landing at Baltimore-Washington at 5:52 AM Tuesday. Arrive about 4:08 PM. That is the trip. Safe travels."
+    }
+  ]
+}

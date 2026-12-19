@@ -1,14 +1,14 @@
 // Shared state for the Oregon trip page (/trips/oregon-2027/): comments,
 // open questions, options and votes, stored in D1.
 //
-// Reading is public. Writing needs an email sign-in (invite-only, see utils/trip-auth.ts):
+// The whole page is private: reading and writing both need an email sign-in (invite-only, see utils/trip-auth.ts):
 // the person asks for a link, opens it, and gets a session cookie.
 // Deciding a question, moderating and inviting are for the organizer: a signed-in person
 // who is an admin in the watch app (no separate passcode).
 import type { APIRoute } from "astro";
 import { env } from "cloudflare:workers";
-import { getUser, isOrganizer, allowed, makeLoginToken, sessionCookie, sha256hex, COOKIE, type AuthEnv } from "../../utils/trip-auth";
-import { sendLoginLink, mailOn, validEmail, newToken, maskEmail, notifyReply, notifyMentions, notifyQuestion, type MailEnv } from "../../utils/trip-mail";
+import { getUser, isOrganizer, sessionCookie, sha256hex, COOKIE, type AuthEnv } from "../../utils/trip-auth";
+import { mailOn, validEmail, newToken, maskEmail, notifyReply, notifyMentions, notifyQuestion, type MailEnv } from "../../utils/trip-mail";
 
 export const prerender = false;
 
@@ -25,13 +25,12 @@ const fail = (status: number, error: string) => json({ ok: false, error }, statu
 const clean = (v: unknown, max: number): string => (typeof v === "string" ? v.replace(/\r\n/g, "\n").trim().slice(0, max) : "");
 const REF = /^(stop:\d{1,2}|day:[0-4]|q:[a-z0-9-]{1,40})$/;
 const ID = /^[a-zA-Z0-9-]{8,64}$/;
-const FAIL_WINDOW = 10 * 60 * 1000;
-const FAIL_LIMIT = 15;
 
 export const GET: APIRoute = async ({ request }) => {
 	const e = env as unknown as TripEnv;
 	const user = await getUser(e, request);
-	const voter = user?.id ?? "";
+	if (!user) return fail(401, "Sign in first.");
+	const voter = user.id;
 	const [qs, os, vs, cs] = await Promise.all([
 		e.DB.prepare("SELECT * FROM questions ORDER BY sort, created_at").all(),
 		e.DB.prepare("SELECT * FROM options ORDER BY sort, created_at").all(),
@@ -98,34 +97,9 @@ export const POST: APIRoute = async ({ request, locals }) => {
 		return fail(400, "Bad request.");
 	}
 	const now = Date.now();
-	const ip = request.headers.get("cf-connecting-ip") ?? "unknown";
-
-	const recent = await e.DB.prepare("SELECT COUNT(*) AS n FROM auth_fails WHERE ip = ? AND ts > ?").bind(ip, now - FAIL_WINDOW).first<{ n: number }>();
-	if ((recent?.n ?? 0) >= FAIL_LIMIT) return fail(429, "Too many tries. Try again in 10 minutes.");
-	const strike = () =>
-		e.DB.batch([
-			e.DB.prepare("INSERT INTO auth_fails (ip, ts) VALUES (?, ?)").bind(ip, now),
-			e.DB.prepare("DELETE FROM auth_fails WHERE ts < ?").bind(now - 24 * 3600 * 1000),
-		]);
 
 	const action = clean(b.action, 30);
 
-	// Ask for a sign-in link. The answer is the same whether or not the address is invited.
-	if (action === "login_request") {
-		const email = clean(b.email, 254).toLowerCase();
-		if (!validEmail(email)) return fail(400, "That does not look like an email address.");
-		if (!mailOn(e)) return fail(503, "Email sign-in is not switched on yet.");
-		await strike();
-		const sent = await e.DB.prepare("SELECT COUNT(*) AS n FROM trip_login_tokens WHERE email = ? AND created_at > ?").bind(email, now - FAIL_WINDOW).first<{ n: number }>();
-		if ((sent?.n ?? 0) < 3) {
-			const who = await allowed(e, email);
-			if (who) {
-				const token = await makeLoginToken(e, email);
-				await bg(sendLoginLink(e, siteOrigin, email, token, who.name));
-			}
-		}
-		return json({ ok: true });
-	}
 	if (action === "logout") {
 		const raw = (request.headers.get("cookie") ?? "").split(";").map((x) => x.trim()).find((x) => x.startsWith(COOKIE + "="))?.slice(COOKIE.length + 1) ?? "";
 		if (/^[a-f0-9]{64}$/.test(raw)) await e.DB.prepare("DELETE FROM trip_sessions WHERE id_hash = ?").bind(await sha256hex(raw)).run();

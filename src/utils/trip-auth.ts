@@ -1,7 +1,7 @@
 // Email sign-in for the Oregon trip page. Invite-only: an address may sign in if the
 // organizer invited it, or if it belongs to an admin in the watch app's users table.
 // WATCH_DB is the watch app's D1 database. It is only ever read (SELECT), never written.
-import { newToken, type MailEnv } from "./trip-mail";
+import { newToken, mailOn, validEmail, sendLoginLink, type MailEnv } from "./trip-mail";
 
 export interface AuthEnv extends MailEnv {
 	WATCH_DB?: D1Database;
@@ -101,4 +101,30 @@ export async function redeem(e: AuthEnv, token: string): Promise<{ session: stri
 export async function isOrganizer(e: AuthEnv, email: string): Promise<boolean> {
 	const w = await watchUser(e, email.toLowerCase());
 	return !!(w && w.admin);
+}
+
+const WINDOW = 10 * 60 * 1000;
+const IP_LIMIT = 15;
+
+/** Ask for a sign-in link. The caller shows the same answer whether or not the address is invited. */
+export async function requestLogin(e: AuthEnv, ip: string, rawEmail: string, origin: string, bg: (p: Promise<unknown>) => Promise<void>): Promise<"ok" | "invalid" | "off" | "limited"> {
+	const email = rawEmail.trim().toLowerCase().slice(0, 254);
+	if (!validEmail(email)) return "invalid";
+	if (!mailOn(e)) return "off";
+	const now = Date.now();
+	const recent = await e.DB.prepare("SELECT COUNT(*) AS n FROM auth_fails WHERE ip = ? AND ts > ?").bind(ip, now - WINDOW).first<{ n: number }>();
+	if ((recent?.n ?? 0) >= IP_LIMIT) return "limited";
+	await e.DB.batch([
+		e.DB.prepare("INSERT INTO auth_fails (ip, ts) VALUES (?, ?)").bind(ip, now),
+		e.DB.prepare("DELETE FROM auth_fails WHERE ts < ?").bind(now - 24 * 3600 * 1000),
+	]);
+	const sent = await e.DB.prepare("SELECT COUNT(*) AS n FROM trip_login_tokens WHERE email = ? AND created_at > ?").bind(email, now - WINDOW).first<{ n: number }>();
+	if ((sent?.n ?? 0) < 3) {
+		const who = await allowed(e, email);
+		if (who) {
+			const token = await makeLoginToken(e, email);
+			await bg(sendLoginLink(e, origin, email, token, who.name));
+		}
+	}
+	return "ok";
 }

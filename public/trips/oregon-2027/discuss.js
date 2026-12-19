@@ -47,9 +47,7 @@ async function api(action, extra = {}) {
       body: JSON.stringify({ action, ...extra }),
     });
     const j = await r.json().catch(() => ({ ok: false, error: "Something went wrong." }));
-    if (r.status === 401) {
-      load(); // the session ended: show the sign-in box again
-    }
+    if (r.status === 401) location.reload(); // the session ended: the server shows the sign-in screen
     return j;
   } catch { return { ok: false, error: "Could not reach the server. Check your connection." }; }
 }
@@ -57,6 +55,7 @@ async function api(action, extra = {}) {
 async function load() {
   try {
     const r = await fetch(API, { cache: "no-store" });
+    if (r.status === 401) { location.reload(); return; }
     const j = await r.json();
     if (!j.ok) throw 0;
     const s = JSON.stringify(j);
@@ -103,7 +102,7 @@ function renderJoin() {
           e.preventDefault(); const n = name.value.trim(); if (!n) return;
           const r = await api("set_name", { name: n });
           if (r.ok) { say("Name saved."); await load(); } else say(r.error || "That did not work.", "err");
-        } }, h("div", { class: "grow" }, h("label", { for: "j-name" }, "Signed in as"), name), save),
+        } }, h("div", { class: "grow" }, h("label", { for: "j-name" }, "Your name"), name), save),
         h("button", { type: "button", class: "small quiet", onclick: async () => { await api("logout"); admin = false; invites = []; await load(); render(true); } }, "Sign out")),
       mailRow(),
       admin ? h("div", { class: "acct-sec" }, organizerPanel()) : null));

@@ -110,22 +110,29 @@ code, Leaflet is vendored in `vendor/`, and `app.js` applies `data-st`
 attributes through the CSSOM instead of `style=""`. User text is only ever set
 with `textContent`.
 
-It talks to `src/pages/api/trip.ts`, the one non-prerendered route (plus
-`trip-login.ts` and `trip-unsubscribe.ts`; `assets.run_worker_first: ["/api/*"]`
-in `wrangler.json` makes browser navigations to them reach the Worker instead of
-the static 404 page). It uses the D1 binding `DB` (database `kenbrown-trips`,
-schema and the Friday seed in `migrations/`). The organizer (decide questions,
-delete, invite) is a signed-in person who is an admin in the watch app, checked on
-every request; there is no organizer passcode and no `TRIP_PASSCODE`/`TRIP_ADMIN`
-secret any more. For local work run
+**The whole page is private.** `wrangler.json` points `main` at `src/worker.ts`,
+which wraps the Astro handler: any request under `/trips/oregon-2027/` without a
+valid session gets the sign-in screen (`src/utils/trip-pages.ts`, no scripts; a
+plain form post to `/api/trip-signin`) or a 401 for files, so the page, scripts,
+map data and photos are never served to signed-out visitors. `assets.run_worker_first`
+(`/api/*`, `/trips/oregon-2027`, `/trips/oregon-2027/*`) makes the Worker see those
+requests before the static assets. Keep new files for this page inside
+`public/trips/oregon-2027/` so they are covered.
+
+It talks to `src/pages/api/trip.ts`, the one non-prerendered data route (plus
+`trip-login.ts`, `trip-signin.ts` and `trip-unsubscribe.ts`); every call needs a
+signed-in session, reading included. It uses the D1 binding `DB` (database
+`kenbrown-trips`, schema and the Friday seed in `migrations/`). The organizer
+(decide questions, delete, invite) is a signed-in person who is an admin in the
+watch app, checked on every request; there is no passcode and no
+`TRIP_PASSCODE`/`TRIP_ADMIN` secret any more. For local work run
 `npx wrangler d1 migrations apply kenbrown-trips --local` once, and create a
 `users` table in the local `watch` database to test sign-in. Preview versions
 share the production database.
 
 ### Sign-in (invite-only, by email link)
 
-Reading is public. To write, a person asks for a one-time sign-in link
-(`login_request`), opens it (`/api/trip-login`: GET shows a button, POST spends
+Nothing is public. A person asks for a one-time sign-in link on the sign-in screen, opens it (`/api/trip-login`: GET shows a button, POST spends
 the link and sets the `trip27_s` session cookie, 90 days), and then posts as that
 account. Logic is in `src/utils/trip-auth.ts`; tables are `trip_invites`,
 `trip_users`, `trip_login_tokens`, `trip_sessions` (migration `0004`; only hashes

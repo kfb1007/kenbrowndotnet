@@ -14,7 +14,7 @@
 		{
 			"binding": "DB",
 			"database_name": "kenbrown-trips",
-			"database_id": "00000000-0000-0000-0000-000000000000",
+			"database_id": "a599f85f-66ec-487d-9fe2-7c93615190fd",
 			"migrations_dir": "migrations"
 		}
 	],

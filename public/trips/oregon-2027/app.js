@@ -108,7 +108,7 @@ function facts(s){const ph=PH[s.p],nx=nextOf(s.i),al=altOf(s.i);
  return `<dl class="facts"><dt>When</dt><dd>${when}</dd><dt>Time here</dt><dd>${stay}</dd><dt>Hike</dt><dd>${tr}</dd><dt>Next</dt><dd>${next}</dd></dl>`}
 function show(i){const s=S[i],ph=PH[s.p],d=DAYS[s.d];
  $("photo").innerHTML=ph?`<img src="photos/${s.p}.jpg" alt="${esc(ph[0])}">`:`<div class="none" data-st="background:var(${C[s.d]})">${esc(s.n)}<br>No open-license photo found</div>`;
- $("card").innerHTML=`<span class="day" data-st="background:var(${C[s.d]})">Day ${s.d+1} · ${d.n}</span>${s.f=="o"?'<span class="tag">optional</span>':s.f=="a"?'<span class="tag">instead of the jet boat</span>':""}<h2>${esc(s.n)}</h2><p class="note">${esc(s.what)}</p>${facts(s)}${ph?`<div class="credit">${esc(ph[0])}. Photo: ${esc(ph[1])}, ${esc(ph[2])}.</div>`:""}<button type="button" class="discuss-btn" data-ref="stop:${s.i}">Discuss this stop</button>`;
+ $("card").innerHTML=`<span class="day" data-st="background:var(${C[s.d]})">Day ${s.d+1} · ${d.n}</span>${s.f=="o"?'<span class="tag">optional</span>':s.f=="a"?'<span class="tag">instead of the jet boat</span>':""}<h2>${esc(s.n)}</h2><p class="note">${esc(s.what)}</p>${facts(s)}${ph?`<div class="credit">${esc(ph[0])}. Photo: ${esc(ph[1])}, ${esc(ph[2])}.</div>`:""}`;
  $("count").textContent=`Stop ${i+1} of ${S.length}`;
  pins.forEach((p,k)=>{const el=p.getElement()?.firstChild;if(el){el.classList.toggle("seen",k<=i);el.classList.toggle("cur",k==i)}});
  pins[i].setZIndexOffset(1000+i);

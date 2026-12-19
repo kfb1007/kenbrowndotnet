@@ -14,7 +14,7 @@ const me = { voter: ls.get(K.voter) || crypto.randomUUID(), name: ls.get(K.name)
 ls.set(K.voter, me.voter);
 let admin = ss.get("trip27.admin") || "";
 let data = { questions: [], comments: [] }, last = "", loaded = false;
-let filter = "all", composeRef = "", replyOpen = null;
+let replyOpen = null;
 const $ = (id) => document.getElementById(id);
 const joined = () => !!(me.name && (me.pass || admin));
 
@@ -87,35 +87,6 @@ async function load() {
   }
 }
 
-/* topics a comment can be about */
-const dayStart = (d) => S.findIndex((s) => s.d === d);
-function refText(ref) {
-  if (!ref) return "General";
-  const [k, v] = ref.split(":");
-  if (k === "stop" && S[+v]) return `${S[+v].n} (Day ${S[+v].d + 1})`;
-  if (k === "day" && DAYS[+v]) return `Day ${+v + 1}, ${DAYS[+v].n}`;
-  if (k === "q") { const q = data.questions.find((x) => x.id === v); return q ? "Question: " + q.title : "A question"; }
-  return "General";
-}
-function refSelect(id, value, withAll) {
-  const s = h("select", { id, "data-key": id });
-  if (withAll) s.append(h("option", { value: "all" }, "All comments"));
-  s.append(h("option", { value: "" }, "General"));
-  DAYS.forEach((d, di) => {
-    const g = h("optgroup", { label: `Day ${di + 1}: ${d.n}` });
-    g.append(h("option", { value: "day:" + di }, `Whole day ${di + 1}`));
-    S.filter((x) => x.d === di).forEach((x) => g.append(h("option", { value: "stop:" + x.i }, x.n)));
-    s.append(g);
-  });
-  if (data.questions.length) {
-    const g = h("optgroup", { label: "Open questions" });
-    data.questions.forEach((q) => g.append(h("option", { value: "q:" + q.id }, q.title)));
-    s.append(g);
-  }
-  s.value = value;
-  if (s.value !== value) s.value = withAll ? "all" : "";
-  return s;
-}
 const when = (t) => new Date(t).toLocaleString([], { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" });
 
 /* join box */
@@ -211,9 +182,7 @@ function renderQuestions() {
           h("div", {}, h("label", { for: "ao-d-" + q.id }, "Details (optional)"), h("textarea", { id: "ao-d-" + q.id, "data-key": "ao-d-" + q.id, maxlength: 1000 })),
           h("div", {}, h("button", { type: "submit", class: "small primary" }, "Add option")))));
     }
-    const cc = data.comments.filter((c) => c.ref === "q:" + q.id).length;
     card.append(h("div", { class: "acts" },
-      h("button", { type: "button", class: "small quiet discuss-btn", "data-ref": "q:" + q.id }, cc ? `Discuss (${cc})` : "Discuss this question"),
       admin && !open ? h("button", { type: "button", class: "small", onclick: async () => { const r = await api("reopen", { question: q.id }); if (!r.ok) say(r.error, "err"); await load(); } }, "Reopen") : null,
       admin ? h("button", { type: "button", class: "small danger", onclick: async () => { if (!confirm("Delete this whole question?")) return; const r = await api("delete_question", { id: q.id }); if (!r.ok) say(r.error, "err"); await load(); } }, "Delete question") : null));
     return card;
@@ -242,26 +211,19 @@ function renderDiscussion() {
     const ta = h("textarea", { id: "c-body", "data-key": "c-body", maxlength: 2000, required: true, placeholder: "Question, suggestion or note for the group" });
     box.replaceChildren(h("form", { class: "panel", onsubmit: async (e) => {
       e.preventDefault();
-      const r = await api("comment", { body: ta.value, ref: $("c-ref").value || null });
+      const r = await api("comment", { body: ta.value });
       if (!r.ok) return say(r.error, "err");
       ta.value = ""; say("Posted."); await load();
     } },
-      h("div", {}, h("label", { for: "c-ref" }, "About"), refSelect("c-ref", composeRef, false)),
       h("div", {}, h("label", { for: "c-body" }, "Your comment"), ta),
       h("div", {}, h("button", { type: "submit", class: "primary" }, "Post"))));
-    $("c-ref").addEventListener("change", (e) => { composeRef = e.target.value; });
   }
-  const fsel = refSelect("dfilter", filter, true);
-  fsel.id = "dfilter";
-  $("dfilter").replaceWith(fsel);
-  fsel.addEventListener("change", () => { filter = fsel.value; renderDiscussion(); });
 
-  const top = data.comments.filter((c) => !c.parent_id).filter((c) => filter === "all" || (filter === "" ? !c.ref : c.ref === filter)).sort((a, b) => b.created_at - a.created_at);
+  const top = data.comments.filter((c) => !c.parent_id).sort((a, b) => b.created_at - a.created_at);
   const replies = (id) => data.comments.filter((c) => c.parent_id === id).sort((a, b) => a.created_at - b.created_at);
   const node = (c, isReply) => {
     const el = h("div", { class: "cm", id: "c-" + c.id });
-    el.append(h("div", { class: "meta" }, c.deleted ? null : h("b", {}, c.name), h("span", {}, when(c.created_at)),
-      !isReply && c.ref ? h("button", { type: "button", class: "refchip", onclick: () => jump(c.ref) }, refText(c.ref)) : null));
+    el.append(h("div", { class: "meta" }, c.deleted ? null : h("b", {}, c.name), h("span", {}, when(c.created_at)),));
     el.append(c.deleted ? h("p", { class: "body gone" }, "Deleted") : h("p", { class: "body" }, c.body));
     const acts = h("div", { class: "acts" });
     if (!c.deleted && joined() && !isReply) acts.append(h("button", { type: "button", class: "small quiet", onclick: () => { replyOpen = replyOpen === c.id ? null : c.id; renderDiscussion(); } }, "Reply"));
@@ -283,14 +245,7 @@ function renderDiscussion() {
     if (!isReply) { const rs = replies(c.id); if (rs.length) el.append(h("div", { class: "re" }, rs.map((x) => node(x, true)))); }
     return el;
   };
-  $("dlist").replaceChildren(...(top.length ? top.map((c) => node(c, false)) : [h("p", { class: "empty" }, filter === "all" ? "No comments yet. Start the thread." : "Nothing here yet.")]));
-}
-
-function jump(ref) {
-  const [k, v] = ref.split(":");
-  if (k === "stop") { A.go(+v); $("map").scrollIntoView({ behavior: "smooth" }); }
-  else if (k === "day") { A.go(dayStart(+v)); $("map").scrollIntoView({ behavior: "smooth" }); }
-  else if (k === "q") $("q-" + v)?.scrollIntoView({ behavior: "smooth" });
+  $("dlist").replaceChildren(...(top.length ? top.map((c) => node(c, false)) : [h("p", { class: "empty" }, "No comments yet. Start the thread.")]));
 }
 
 /* draft-safe render */
@@ -308,14 +263,6 @@ function render(force) {
   if (fk) { const e = document.querySelector(`[data-key="${CSS.escape(fk)}"]`); if (e) { e.focus(); try { if (pos != null) e.setSelectionRange(pos, pos); } catch {} } }
 }
 
-document.addEventListener("click", (e) => {
-  const b = e.target.closest(".discuss-btn");
-  if (!b) return;
-  composeRef = b.dataset.ref; filter = b.dataset.ref;
-  renderDiscussion();
-  $("discussion").scrollIntoView({ behavior: "smooth" });
-  $("c-body")?.focus({ preventScroll: true });
-});
 
 load();
 setInterval(() => { if (!document.hidden) load(); }, 30000);

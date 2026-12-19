@@ -8,13 +8,13 @@ const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const $ = (s) => document.querySelector(s);
 
 const STEPS = [
+  { at: "#join", title: "Sign in with the trip code", text: "Start here. Anyone can read, but to vote or comment you enter the trip passcode Ken gave you and the name to show, then press Join. The eye button lets you check what you typed." },
   { at: ".controls", title: "Watch the trip", text: "Press Play to follow the route stop by stop, or use Back and Next to step through at your own pace. The numbered pins are the stops." },
   { at: "#days", title: "Jump to any day", text: "Pick a day to fly the map there, or choose Whole trip to see everything at once." },
-  { at: "#card", title: "Every stop has a card", text: "It shows the photo, timing, hike stats and what comes next. Press \"Discuss this stop\" under the card to start a conversation about that stop." },
+  { at: "#card", title: "Every stop has a card", text: "It shows the photo, timing, hike stats and what comes next." },
   { at: "#cal", title: "The trip calendar", text: "Each day laid out by the hour. Tap a stop to jump the map to it. Striped blocks are drives." },
-  { at: "#join", title: "Join in to vote and post", text: "Anyone can read. To vote or comment, enter the trip passcode Ken gave you and the name to show, then press Join." },
   { at: "#questions", title: "Vote on open questions", text: "Pick your option on each question. You can change your vote until Ken marks the question decided. Use \"Suggest another option\" or \"Propose a new question\" to add your own." },
-  { at: "#discussion", title: "Add to the discussion", text: "Write a comment and use About to point it at a day, a stop or a question. Press Reply under any comment, and use Show to see just one topic." },
+    { at: "#discussion", title: "Join the discussion", text: "One open thread for the whole trip. Write a comment about anything, and press Reply under someone else's comment to answer them." },
 ];
 
 let i = 0, card = null, hl = null, opener = null;

@@ -87,3 +87,25 @@ export async function notifyMentions(e: MailEnv, origin: string, poster: string,
 		text: `${name} tagged you:\n\n${snip(body)}\n\nRead and reply: ${page(origin)}`,
 	})));
 }
+
+/** The sign-in link email. Sent straight to the invited address; it is not a notification. */
+export async function sendLoginLink(e: MailEnv, origin: string, to: string, token: string, name: string) {
+	if (!mailOn(e)) return false;
+	try {
+		const r = await fetch((e.MAIL_API || "https://api.resend.com") + "/emails", {
+			method: "POST",
+			headers: { authorization: `Bearer ${e.RESEND_API_KEY}`, "content-type": "application/json" },
+			body: JSON.stringify({
+				from: e.MAIL_FROM,
+				to: [to],
+				subject: "Your sign-in link for the Oregon trip page",
+				text: `Hi ${name},\n\nUse this link to sign in to the Oregon trip page. It works once and expires in 15 minutes:\n\n${origin}/api/trip-login?t=${token}\n\nIf you did not ask for it, ignore this email.\n`,
+			}),
+		});
+		if (!r.ok) console.error("login mail failed", r.status);
+		return r.ok;
+	} catch (err) {
+		console.error("login mail error", String(err));
+		return false;
+	}
+}

@@ -3,20 +3,19 @@
 (() => {
 const A = window.TRIPAPP, S = A.S, DAYS = A.DAYS;
 const API = "/api/trip";
-const K = { voter: "trip27.voter", name: "trip27.name", pass: "trip27.pass" };
 const store = (s) => ({
   get(k) { try { return s().getItem(k); } catch { return null; } },
   set(k, v) { try { s().setItem(k, v); } catch {} },
   del(k) { try { s().removeItem(k); } catch {} },
 });
 const ls = store(() => localStorage), ss = store(() => sessionStorage);
-const me = { voter: ls.get(K.voter) || crypto.randomUUID(), name: ls.get(K.name) || "", pass: ls.get(K.pass) || "" };
-ls.set(K.voter, me.voter);
+const me = { name: "" }; // set from the server once signed in
+let invites = [], sentTo = "";
 let admin = ss.get("trip27.admin") || "";
 let data = { questions: [], comments: [] }, last = "", loaded = false;
 let replyOpen = null;
 const $ = (id) => document.getElementById(id);
-const joined = () => !!(me.name && (me.pass || admin));
+const joined = () => !!data.me;
 
 const h = (tag, props = {}, ...kids) => {
   const e = document.createElement(tag);
@@ -63,12 +62,12 @@ async function api(action, extra = {}) {
     const r = await fetch(API, {
       method: "POST",
       headers: { "content-type": "application/json" },
-      body: JSON.stringify({ action, passcode: me.pass, admin, voter: me.voter, name: me.name, ...extra }),
+      body: JSON.stringify({ action, admin, ...extra }),
     });
     const j = await r.json().catch(() => ({ ok: false, error: "Something went wrong." }));
     if (r.status === 401) {
-      if (admin) { admin = ""; ss.del("trip27.admin"); } else { me.pass = ""; ls.del(K.pass); }
-      render(true);
+      if (admin && /organizer/i.test(j.error || "")) { admin = ""; ss.del("trip27.admin"); render(true); }
+      else load(); // the session ended: show the sign-in box again
     }
     return j;
   } catch { return { ok: false, error: "Could not reach the server. Check your connection." }; }
@@ -76,12 +75,13 @@ async function api(action, extra = {}) {
 
 async function load() {
   try {
-    const r = await fetch(API, { headers: { "x-voter": me.voter }, cache: "no-store" });
+    const r = await fetch(API, { cache: "no-store" });
     const j = await r.json();
     if (!j.ok) throw 0;
     const s = JSON.stringify(j);
     loaded = true;
-    if (s !== last) { last = s; data = j; render(); }
+    me.name = j.me ? j.me.name : "";
+    if (s !== last) { last = s; data = j; if (admin && j.me && !invites.length) await loadInvites(); render(); }
   } catch {
     if (!loaded) { $("qlist").replaceChildren(h("p", { class: "empty" }, "Questions and discussion are not available right now.")); $("dlist").replaceChildren(); }
   }
@@ -89,61 +89,83 @@ async function load() {
 
 const when = (t) => new Date(t).toLocaleString([], { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" });
 
-/* join box */
+/* sign in (email link), account row, organizer tools */
 function renderJoin() {
   const box = $("joinbox");
   if (!joined()) {
-    const pass = h("input", { id: "j-pass", type: "password", autocomplete: "off", "data-key": "j-pass" });
-    const passBox = eye(pass);
-    const name = h("input", { id: "j-name", type: "text", maxlength: 40, autocomplete: "nickname", "data-key": "j-name", value: me.name });
-    const go = h("button", { type: "submit", class: "primary" }, "Join");
-    const mail = h("input", { id: "j-mail", type: "email", maxlength: 254, autocomplete: "email", required: !!data.mail, "data-key": "j-mail" });
+    if (!data.mail && loaded) { box.replaceChildren(h("p", { class: "lock" }, "Sign-in is not switched on yet. You can read everything; posting and voting open soon.")); return; }
+    const mail = h("input", { id: "j-mail", type: "email", maxlength: 254, autocomplete: "email", required: true, "data-key": "j-mail" });
+    const go = h("button", { type: "submit", class: "primary" }, "Email me a sign-in link");
     const f = h("form", { class: "panel", onsubmit: async (e) => {
       e.preventDefault();
-      const n = name.value.trim(), p = pass.value.trim();
-      if (!n) return say("Add your name first.", "err");
-      const em = mail.value.trim();
-      if (data.mail && !em) return say("Add your email to join.", "err");
-      me.name = n; me.pass = p; go.disabled = true;
-      const r = await api("check");
-      if (r.ok && data.mail) {
-        const m = await api("subscribe", { email: em });
-        if (!m.ok) { go.disabled = false; me.pass = ""; return say(m.error || "That email did not work.", "err"); }
-        say("You're in. Emails will go to " + m.email + ".");
-      } else if (r.ok) say("You're in. Welcome, " + n + ".");
+      const em = mail.value.trim(); if (!em) return;
+      go.disabled = true;
+      const r = await api("login_request", { email: em });
       go.disabled = false;
-      if (r.ok) { ls.set(K.name, n); ls.set(K.pass, p); load(); render(true); }
-      else { me.pass = ""; say(r.error || "That did not work.", "err"); }
+      if (r.ok) { sentTo = em; render(true); } else say(r.error || "That did not work.", "err");
     } },
-      h("p", { class: "lede" }, "Reading is open to everyone. To vote or post, enter the trip passcode Ken gave you and the name to show."),
+      h("p", { class: "lede" }, "Anyone can read. To vote or post, sign in with the email address Ken invited. We email you a one-time link, so there is no password to remember."),
+      sentTo
+        ? h("p", { class: "lede" }, "If " + sentTo + " is on the invite list, a sign-in link is on its way. It works once and lasts 15 minutes. Check spam if it does not arrive.")
+        : null,
       h("div", { class: "row" },
-        h("div", {}, h("label", { for: "j-pass" }, "Trip passcode"), passBox),
-        h("div", {}, h("label", { for: "j-name" }, "Your name"), name),
-        data.mail ? h("div", {}, h("label", { for: "j-mail" }, "Email"), mail) : null,
-        h("div", {}, go)),
-      data.mail ? h("p", { class: "fine" }, "Your email is required so you hear about replies, tags and new questions. Only Ken can see it, it is never shown on the page, and every email has an unsubscribe link.") : null);
+        h("div", {}, h("label", { for: "j-mail" }, "Your email"), mail),
+        h("div", {}, go)));
     box.replaceChildren(f);
   } else {
     const name = h("input", { id: "j-name", type: "text", maxlength: 40, "data-key": "j-name", value: me.name });
     const save = h("button", { type: "submit", class: "small" }, "Save name");
-    const org = admin
-      ? h("div", { class: "who" }, h("span", {}, "Organizer tools are on. You can decide questions and remove comments."), h("button", { type: "button", class: "small quiet", onclick: () => { admin = ""; ss.del("trip27.admin"); render(true); } }, "Turn off"))
-      : h("details", { class: "add", "data-key": "org" }, h("summary", {}, "Organizer"),
-          h("form", { onsubmit: async (e) => {
-            e.preventDefault();
-            const v = $("o-pass").value.trim(); if (!v) return;
-            admin = v;
-            const r = await api("check");
-            if (r.ok && r.admin) { ss.set("trip27.admin", v); say("Organizer tools on."); render(true); }
-            else { admin = ""; say("That is not the organizer passcode.", "err"); }
-          } }, h("label", { for: "o-pass" }, "Organizer passcode"), eye(h("input", { id: "o-pass", type: "password", autocomplete: "off" })), h("button", { type: "submit", class: "small" }, "Unlock")));
+    const org = admin ? organizerPanel() : h("details", { class: "add", "data-key": "org" }, h("summary", {}, "Organizer"),
+      h("form", { onsubmit: async (e) => {
+        e.preventDefault();
+        const v = $("o-pass").value.trim(); if (!v) return;
+        admin = v;
+        const r = await api("check");
+        if (r.ok) { ss.set("trip27.admin", v); await loadInvites(); say("Organizer tools on."); render(true); }
+        else { admin = ""; say("That is not the organizer passcode.", "err"); }
+      } }, h("label", { for: "o-pass" }, "Organizer passcode"), eye(h("input", { id: "o-pass", type: "password", autocomplete: "off" })), h("button", { type: "submit", class: "small" }, "Unlock")));
     box.replaceChildren(h("div", { class: "panel" },
-      h("form", { class: "row", onsubmit: (e) => { e.preventDefault(); const n = name.value.trim(); if (!n) return; me.name = n; ls.set(K.name, n); say("Name saved."); render(true); } },
+      h("form", { class: "row", onsubmit: async (e) => {
+        e.preventDefault(); const n = name.value.trim(); if (!n) return;
+        const r = await api("set_name", { name: n });
+        if (r.ok) { say("Name saved."); await load(); } else say(r.error || "That did not work.", "err");
+      } },
         h("div", {}, h("label", { for: "j-name" }, "Posting as"), name), h("div", {}, save),
-        h("div", {}, h("button", { type: "button", class: "small quiet", onclick: () => { me.pass = ""; ls.del(K.pass); admin = ""; ss.del("trip27.admin"); render(true); } }, "Leave"))),
+        h("div", {}, h("button", { type: "button", class: "small quiet", onclick: async () => { await api("logout"); admin = ""; ss.del("trip27.admin"); invites = []; await load(); render(true); } }, "Sign out"))),
       mailRow(),
       org));
   }
+}
+
+async function loadInvites() {
+  const r = await api("invites");
+  invites = r.ok ? r.invites : [];
+}
+function organizerPanel() {
+  const em = h("input", { id: "iv-mail", type: "email", maxlength: 254, required: true, autocomplete: "off" });
+  const nm = h("input", { id: "iv-name", type: "text", maxlength: 40, autocomplete: "off" });
+  return h("div", { class: "who" },
+    h("span", {}, "Organizer tools are on. You can decide questions, remove comments and invite people."),
+    h("button", { type: "button", class: "small quiet", onclick: () => { admin = ""; ss.del("trip27.admin"); invites = []; render(true); } }, "Turn off"),
+    h("div", { class: "invites" },
+      h("h3", {}, "Invited travelers"),
+      invites.length
+        ? h("ul", {}, invites.map((i) => h("li", {}, (i.name ? i.name + " " : "") + "<" + i.email + ">", " ",
+            h("button", { type: "button", class: "small quiet danger", onclick: async () => {
+              if (!confirm("Remove " + i.email + "? They are signed out.")) return;
+              const r = await api("invite_remove", { email: i.email });
+              if (!r.ok) say(r.error, "err"); await loadInvites(); render(true);
+            } }, "Remove"))))
+        : h("p", { class: "fine" }, "No one invited yet."),
+      h("form", { class: "row", onsubmit: async (e) => {
+        e.preventDefault();
+        const r = await api("invite_add", { email: em.value.trim(), inviteName: nm.value.trim() });
+        if (!r.ok) return say(r.error || "That did not work.", "err");
+        say("Invited. They can now ask for a sign-in link."); await loadInvites(); render(true);
+      } },
+        h("div", {}, h("label", { for: "iv-mail" }, "Email to invite"), em),
+        h("div", {}, h("label", { for: "iv-name" }, "Name (optional)"), nm),
+        h("div", {}, h("button", { type: "submit", class: "small" }, "Invite")))));
 }
 
 /* optional email updates (only when the server has mail turned on) */
@@ -153,21 +175,16 @@ function mailRow() {
     return h("div", { class: "who" }, h("span", {}, "Email updates go to " + data.email + "."),
       h("button", { type: "button", class: "small quiet", onclick: async () => {
         const r = await api("unsubscribe_me");
-        say(r.ok ? "Your email was removed." : (r.error || "That did not work."), r.ok ? "ok" : "err");
+        say(r.ok ? "Email updates are off." : (r.error || "That did not work."), r.ok ? "ok" : "err");
         load();
       } }, "Stop emails"));
   }
-  const em = h("input", { id: "m-mail", type: "email", maxlength: 254, autocomplete: "email", placeholder: "you@example.com", "data-key": "m-mail" });
-  return h("form", { class: "row", onsubmit: async (e) => {
-    e.preventDefault();
-    const v = em.value.trim(); if (!v) return;
-    const r = await api("subscribe", { email: v });
-    say(r.ok ? "Done. Emails will go to " + r.email + "." : (r.error || "That did not work."), r.ok ? "ok" : "err");
-    if (r.ok) load();
-  } },
-    h("div", {}, h("label", { for: "m-mail" }, "Email me about replies, tags and new questions"), em),
-    h("div", {}, h("button", { type: "submit", class: "small" }, "Save email")),
-    h("p", { class: "fine" }, "Only Ken can see it, it is never shown on the page, and every email has an unsubscribe link."));
+  return h("div", { class: "who" }, h("span", {}, "Email updates are off."),
+    h("button", { type: "button", class: "small quiet", onclick: async () => {
+      const r = await api("subscribe");
+      say(r.ok ? "Email updates are on." : (r.error || "That did not work."), r.ok ? "ok" : "err");
+      load();
+    } }, "Turn on"));
 }
 
 /* open questions */
@@ -187,7 +204,7 @@ function renderQuestions() {
       const bar = h("div", { class: "bar", "aria-hidden": "true" }, h("i", { "data-st": `width:${pct}%` }));
       const vote = h("button", {
         type: "button", class: mine ? "primary" : "", "aria-pressed": mine ? "true" : "false", disabled: !open || !joined(),
-        title: joined() ? "" : "Join above to vote",
+        title: joined() ? "" : "Sign in above to vote",
         onclick: async () => {
           const r = mine ? await api("unvote", { question: q.id }) : await api("vote", { question: q.id, option: o.id });
           if (!r.ok) say(r.error, "err"); await load();
@@ -203,7 +220,7 @@ function renderQuestions() {
         h("div", { class: "tally" }, h("b", {}, plural(n, "vote") + (total ? ` (${pct}%)` : "")), n ? ": " + o.voters.join(", ") : ""));
       card.append(el);
     });
-    if (!joined() && open) card.append(h("p", { class: "lock" }, "Join above to vote."));
+    if (!joined() && open) card.append(h("p", { class: "lock" }, "Sign in above to vote."));
     if (open && joined()) {
       card.append(h("details", { class: "add", "data-key": "ao-" + q.id }, h("summary", {}, "Suggest another option"),
         h("form", { onsubmit: async (e) => {
@@ -299,7 +316,7 @@ function attachMentions(ta) {
 /* discussion */
 function renderDiscussion() {
   const box = $("dcompose");
-  if (!joined()) box.replaceChildren(h("p", { class: "lock" }, "Join above to post."));
+  if (!joined()) box.replaceChildren(h("p", { class: "lock" }, "Sign in above to post."));
   else {
     const ta = h("textarea", { id: "c-body", "data-key": "c-body", maxlength: 2000, required: true, placeholder: "Question, suggestion or note for the group. Type @ to tag someone." });
     const mlist = attachMentions(ta);

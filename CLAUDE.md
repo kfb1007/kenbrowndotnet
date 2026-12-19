@@ -110,18 +110,34 @@ code, Leaflet is vendored in `vendor/`, and `app.js` applies `data-st`
 attributes through the CSSOM instead of `style=""`. User text is only ever set
 with `textContent`.
 
-It talks to `src/pages/api/trip.ts`, the one non-prerendered route. It uses the
-D1 binding `DB` (database `kenbrown-trips`, schema and the Friday seed in
-`migrations/`) and two Worker secrets set in the Cloudflare dashboard:
-`TRIP_PASSCODE` (shared by the travelers, needed to post and vote) and
-`TRIP_ADMIN` (the organizer: decide questions, delete). For local work put both
-in `.dev.vars` (gitignored) and run `npx wrangler d1 migrations apply
-kenbrown-trips --local` once. Preview versions share the production database.
+It talks to `src/pages/api/trip.ts`, the one non-prerendered route (plus
+`trip-login.ts` and `trip-unsubscribe.ts`; `assets.run_worker_first: ["/api/*"]`
+in `wrangler.json` makes browser navigations to them reach the Worker instead of
+the static 404 page). It uses the D1 binding `DB` (database `kenbrown-trips`,
+schema and the Friday seed in `migrations/`) and one Worker secret set in the
+Cloudflare dashboard: `TRIP_ADMIN` (the organizer passcode: decide questions,
+delete, invite). For local work put it in `.dev.vars` (gitignored) and run
+`npx wrangler d1 migrations apply kenbrown-trips --local` once. Preview versions
+share the production database.
+
+### Sign-in (invite-only, by email link)
+
+Reading is public. To write, a person asks for a one-time sign-in link
+(`login_request`), opens it (`/api/trip-login`: GET shows a button, POST spends
+the link and sets the `trip27_s` session cookie, 90 days), and then posts as that
+account. Logic is in `src/utils/trip-auth.ts`; tables are `trip_invites`,
+`trip_users`, `trip_login_tokens`, `trip_sessions` (migration `0004`; only hashes
+of links and session ids are stored). An address may sign in if the organizer
+invited it (organizer tools on the page) or if it is an admin in the watch app's
+`users` table. The second binding `WATCH_DB` (database `watch`, the watch.kenbrown.xyz
+app) is **read-only: only ever SELECT from it**; it supplies display names and
+the admin check, and the code falls back to the invite list if it is unreachable.
+Sign-in links are emailed through Resend, so sign-in needs the two mail secrets below.
 
 ### Optional email notifications
 
-People can add an email on the sign-in panel. It is stored in the D1 table
-`subscribers` (migration `0003`), never returned by the API (the caller only
+Every account has an email (the one it signed in with). Notifications use the D1 table
+`subscribers` (migration `0003`; rows are created when an account first signs in), never returned by the API (the caller only
 gets a masked copy of their own), and removed by "Stop emails" or the
 one-click link in every message (`src/pages/api/trip-unsubscribe.ts`: GET shows
 a button, POST deletes). Mail goes through Resend from

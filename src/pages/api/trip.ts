@@ -1,17 +1,18 @@
 // Shared state for the Oregon trip page (/trips/oregon-2027/): comments,
 // open questions, options and votes, stored in D1.
 //
-// Reading is public. Writing needs the shared trip passcode (TRIP_PASSCODE).
-// Deciding a question and moderating need the organizer passcode (TRIP_ADMIN).
-// Both are Worker secrets; neither is in the repo or in any page.
+// Reading is public. Writing needs an email sign-in (invite-only, see utils/trip-auth.ts):
+// the person asks for a link, opens it, and gets a session cookie.
+// Deciding a question, moderating and inviting need the organizer passcode (TRIP_ADMIN),
+// a Worker secret that is not in the repo or in any page.
 import type { APIRoute } from "astro";
 import { env } from "cloudflare:workers";
-import { mailOn, validEmail, newToken, maskEmail, notifyReply, notifyMentions, notifyQuestion, type MailEnv } from "../../utils/trip-mail";
+import { getUser, allowed, makeLoginToken, sessionCookie, sha256hex, COOKIE, type AuthEnv } from "../../utils/trip-auth";
+import { sendLoginLink, mailOn, validEmail, newToken, maskEmail, notifyReply, notifyMentions, notifyQuestion, type MailEnv } from "../../utils/trip-mail";
 
 export const prerender = false;
 
-interface TripEnv extends MailEnv {
-	TRIP_PASSCODE?: string;
+interface TripEnv extends AuthEnv {
 	TRIP_ADMIN?: string;
 }
 
@@ -39,7 +40,8 @@ const FAIL_LIMIT = 15;
 
 export const GET: APIRoute = async ({ request }) => {
 	const e = env as unknown as TripEnv;
-	const voter = request.headers.get("x-voter") ?? "";
+	const user = await getUser(e, request);
+	const voter = user?.id ?? "";
 	const [qs, os, vs, cs] = await Promise.all([
 		e.DB.prepare("SELECT * FROM questions ORDER BY sort, created_at").all(),
 		e.DB.prepare("SELECT * FROM options ORDER BY sort, created_at").all(),
@@ -83,7 +85,7 @@ export const GET: APIRoute = async ({ request }) => {
 			// subscribers table not migrated yet: the page still works, just without the email row
 		}
 	}
-	return json({ ok: true, mail: mailOn(e), email, questions, comments });
+	return json({ ok: true, mail: mailOn(e), email, me: user ? { name: user.name, email: maskEmail(user.email) } : null, questions, comments });
 };
 
 export const POST: APIRoute = async ({ request, locals }) => {
@@ -96,7 +98,7 @@ export const POST: APIRoute = async ({ request, locals }) => {
 		if (c && typeof c.waitUntil === "function") c.waitUntil(safe);
 		else await safe;
 	};
-	if (!e.TRIP_PASSCODE || !e.TRIP_ADMIN) return fail(503, "The discussion is not set up yet.");
+	if (!e.TRIP_ADMIN) return fail(503, "The discussion is not set up yet.");
 	const origin = request.headers.get("origin");
 	if (origin && origin !== new URL(request.url).origin) return fail(403, "Wrong origin.");
 	if (!(request.headers.get("content-type") ?? "").includes("application/json")) return fail(415, "JSON only.");
@@ -110,29 +112,65 @@ export const POST: APIRoute = async ({ request, locals }) => {
 	const ip = request.headers.get("cf-connecting-ip") ?? "unknown";
 
 	const recent = await e.DB.prepare("SELECT COUNT(*) AS n FROM auth_fails WHERE ip = ? AND ts > ?").bind(ip, now - FAIL_WINDOW).first<{ n: number }>();
-	if ((recent?.n ?? 0) >= FAIL_LIMIT) return fail(429, "Too many wrong passcodes. Try again in 10 minutes.");
-
-	// Stray spaces from pasting are ignored on both sides. The organizer passcode also works as a trip passcode.
-	const given = typeof b.passcode === "string" ? b.passcode.trim() : "";
-	const givenAdmin = typeof b.admin === "string" ? b.admin.trim() : "";
-	const tripPass = e.TRIP_PASSCODE.trim();
-	const adminPass = e.TRIP_ADMIN.trim();
-	const admin = givenAdmin !== "" && (await same(givenAdmin, adminPass));
-	const member = admin || (given !== "" && ((await same(given, tripPass)) || (await same(given, adminPass))));
-	if (!member) {
-		await e.DB.batch([
+	if ((recent?.n ?? 0) >= FAIL_LIMIT) return fail(429, "Too many tries. Try again in 10 minutes.");
+	const strike = () =>
+		e.DB.batch([
 			e.DB.prepare("INSERT INTO auth_fails (ip, ts) VALUES (?, ?)").bind(ip, now),
 			e.DB.prepare("DELETE FROM auth_fails WHERE ts < ?").bind(now - 24 * 3600 * 1000),
 		]);
-		return fail(401, "That passcode is not right.");
-	}
 
 	const action = clean(b.action, 30);
-	const voter = clean(b.voter, 64);
-	const name = clean(b.name, 40);
+
+	// Ask for a sign-in link. The answer is the same whether or not the address is invited.
+	if (action === "login_request") {
+		const email = clean(b.email, 254).toLowerCase();
+		if (!validEmail(email)) return fail(400, "That does not look like an email address.");
+		if (!mailOn(e)) return fail(503, "Email sign-in is not switched on yet.");
+		await strike();
+		const sent = await e.DB.prepare("SELECT COUNT(*) AS n FROM trip_login_tokens WHERE email = ? AND created_at > ?").bind(email, now - FAIL_WINDOW).first<{ n: number }>();
+		if ((sent?.n ?? 0) < 3) {
+			const who = await allowed(e, email);
+			if (who) {
+				const token = await makeLoginToken(e, email);
+				await bg(sendLoginLink(e, siteOrigin, email, token, who.name));
+			}
+		}
+		return json({ ok: true });
+	}
+	if (action === "logout") {
+		const raw = (request.headers.get("cookie") ?? "").split(";").map((x) => x.trim()).find((x) => x.startsWith(COOKIE + "="))?.slice(COOKIE.length + 1) ?? "";
+		if (/^[a-f0-9]{64}$/.test(raw)) await e.DB.prepare("DELETE FROM trip_sessions WHERE id_hash = ?").bind(await sha256hex(raw)).run();
+		const h = new Headers(HEAD);
+		h.append("set-cookie", sessionCookie(request, "", 0));
+		return new Response(JSON.stringify({ ok: true }), { headers: h });
+	}
+
+	// The organizer passcode unlocks organizer tools on top of a signed-in session.
+	const givenAdmin = typeof b.admin === "string" ? b.admin.trim() : "";
+	const admin = givenAdmin !== "" && (await same(givenAdmin, e.TRIP_ADMIN.trim()));
+	if (givenAdmin !== "" && !admin) {
+		await strike();
+		return fail(401, "That is not the organizer passcode.");
+	}
+	if (action === "check" && !(await getUser(e, request))) return json({ ok: true, admin, signedIn: false });
+
+	// Everything else needs a signed-in person. Their identity comes from the session, never from the page.
+	const user = await getUser(e, request);
+	if (!user) return fail(401, "Sign in with your email first.");
+	const voter = user.id;
+	const name = user.name;
 	const needPerson = () => ID.test(voter) && name.length > 0;
 
-	if (action === "check") return json({ ok: true, admin });
+	if (action === "check") return json({ ok: true, admin, signedIn: true });
+	if (action === "set_name") {
+		const n = clean(b.name, 40);
+		if (!n) return fail(400, "Add a name first.");
+		await e.DB.batch([
+			e.DB.prepare("UPDATE trip_users SET name = ? WHERE id = ?").bind(n, user.id),
+			e.DB.prepare("UPDATE subscribers SET name = ? WHERE voter_id = ?").bind(n, user.id),
+		]);
+		return json({ ok: true });
+	}
 
 	if (action === "comment") {
 		if (!needPerson()) return fail(400, "Add your name first.");
@@ -221,8 +259,7 @@ export const POST: APIRoute = async ({ request, locals }) => {
 
 	if (action === "subscribe") {
 		if (!needPerson()) return fail(400, "Add your name first.");
-		const email = clean(b.email, 254).toLowerCase();
-		if (!validEmail(email)) return fail(400, "That does not look like an email address.");
+		const email = user.email; // notifications always go to the signed-in address
 		try {
 		await e.DB.prepare(
 			"INSERT INTO subscribers (voter_id, name, email, token, created_at, active) VALUES (?, ?, ?, ?, ?, 1) ON CONFLICT(voter_id) DO UPDATE SET name = excluded.name, email = excluded.email, active = 1",
@@ -240,6 +277,25 @@ export const POST: APIRoute = async ({ request, locals }) => {
 
 	// Everything below is organizer only.
 	if (!admin) return fail(403, "Organizer passcode needed.");
+
+	if (action === "invites") {
+		const rows = await e.DB.prepare("SELECT email, name, created_at FROM trip_invites ORDER BY created_at").all();
+		return json({ ok: true, invites: rows.results });
+	}
+	if (action === "invite_add") {
+		const em = clean(b.email, 254).toLowerCase();
+		if (!validEmail(em)) return fail(400, "That does not look like an email address.");
+		await e.DB.prepare("INSERT INTO trip_invites (email, name, invited_by, created_at) VALUES (?, ?, ?, ?) ON CONFLICT(email) DO UPDATE SET name = excluded.name").bind(em, clean(b.inviteName, 40), name, now).run();
+		return json({ ok: true });
+	}
+	if (action === "invite_remove") {
+		const em = clean(b.email, 254).toLowerCase();
+		await e.DB.batch([
+			e.DB.prepare("DELETE FROM trip_invites WHERE email = ?").bind(em),
+			e.DB.prepare("DELETE FROM trip_sessions WHERE user_id IN (SELECT id FROM trip_users WHERE email = ?)").bind(em),
+		]);
+		return json({ ok: true });
+	}
 
 	if (action === "decide") {
 		const qid = clean(b.question, 64);

@@ -8,7 +8,10 @@
 	"assets": {
 		"directory": "./dist/client",
 		"binding": "ASSETS",
-		"not_found_handling": "404-page"
+		"not_found_handling": "404-page",
+		"run_worker_first": [
+			"/api/*"
+		]
 	},
 	"d1_databases": [
 		{
@@ -16,6 +19,11 @@
 			"database_name": "kenbrown-trips",
 			"database_id": "a599f85f-66ec-487d-9fe2-7c93615190fd",
 			"migrations_dir": "migrations"
+		},
+		{
+			"binding": "WATCH_DB",
+			"database_name": "watch",
+			"database_id": "889ef165-6e35-47bc-9577-9a7f0bc38d3b"
 		}
 	],
 	"observability": {

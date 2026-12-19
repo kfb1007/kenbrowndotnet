@@ -6,11 +6,11 @@
 // Both are Worker secrets; neither is in the repo or in any page.
 import type { APIRoute } from "astro";
 import { env } from "cloudflare:workers";
+import { mailOn, validEmail, newToken, maskEmail, notifyReply, notifyQuestion, type MailEnv } from "../../utils/trip-mail";
 
 export const prerender = false;
 
-interface TripEnv {
-	DB: D1Database;
+interface TripEnv extends MailEnv {
 	TRIP_PASSCODE?: string;
 	TRIP_ADMIN?: string;
 }
@@ -74,11 +74,24 @@ export const GET: APIRoute = async ({ request }) => {
 			created_at: c.created_at,
 			mine: c.voter_id === voter,
 		}));
-	return json({ ok: true, questions, comments });
+	let email: string | null = null;
+	if (voter) {
+		const sub = await e.DB.prepare("SELECT email FROM subscribers WHERE voter_id = ? AND active = 1").bind(voter).first<{ email: string }>();
+		if (sub) email = maskEmail(sub.email);
+	}
+	return json({ ok: true, mail: mailOn(e), email, questions, comments });
 };
 
-export const POST: APIRoute = async ({ request }) => {
+export const POST: APIRoute = async ({ request, locals }) => {
 	const e = env as unknown as TripEnv;
+	const siteOrigin = new URL(request.url).origin;
+	// Send mail after the response when the runtime allows it, otherwise before returning.
+	const bg = async (p: Promise<unknown>) => {
+		const safe = p.catch(() => {});
+		const c = (locals as any).cfContext;
+		if (c && typeof c.waitUntil === "function") c.waitUntil(safe);
+		else await safe;
+	};
 	if (!e.TRIP_PASSCODE || !e.TRIP_ADMIN) return fail(503, "The discussion is not set up yet.");
 	const origin = request.headers.get("origin");
 	if (origin && origin !== new URL(request.url).origin) return fail(403, "Wrong origin.");
@@ -124,16 +137,23 @@ export const POST: APIRoute = async ({ request }) => {
 		const ref = b.ref ? clean(b.ref, 40) : null;
 		if (ref && !REF.test(ref)) return fail(400, "Bad topic.");
 		let parent: string | null = null;
+		const targets: string[] = [];
 		if (b.parent) {
 			parent = clean(b.parent, 64);
-			const p = await e.DB.prepare("SELECT id, parent_id FROM comments WHERE id = ?").bind(parent).first<{ id: string; parent_id: string | null }>();
+			const p = await e.DB.prepare("SELECT id, parent_id, voter_id FROM comments WHERE id = ?").bind(parent).first<{ id: string; parent_id: string | null; voter_id: string }>();
 			if (!p) return fail(400, "That comment is gone.");
-			if (p.parent_id) parent = p.parent_id; // one level of replies
+			targets.push(p.voter_id);
+			if (p.parent_id) {
+				parent = p.parent_id; // one level of replies
+				const root = await e.DB.prepare("SELECT voter_id FROM comments WHERE id = ?").bind(parent).first<{ voter_id: string }>();
+				if (root) targets.push(root.voter_id);
+			}
 		}
 		const burst = await e.DB.prepare("SELECT COUNT(*) AS n FROM comments WHERE voter_id = ? AND created_at > ?").bind(voter, now - 60_000).first<{ n: number }>();
 		if ((burst?.n ?? 0) >= 8) return fail(429, "Slow down a little.");
 		const id = crypto.randomUUID();
 		await e.DB.prepare("INSERT INTO comments (id, parent_id, ref, voter_id, name, body, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)").bind(id, parent, parent ? null : ref, voter, name, body, now).run();
+		if (parent) await bg(notifyReply(e, siteOrigin, targets, voter, name, body));
 		return json({ ok: true, id });
 	}
 
@@ -171,6 +191,7 @@ export const POST: APIRoute = async ({ request }) => {
 			e.DB.prepare("INSERT INTO questions (id, title, detail, created_by, created_at, sort) VALUES (?, ?, ?, ?, ?, ?)").bind(id, title, detail, name, now, 100),
 			...labels.map((l: string, i: number) => e.DB.prepare("INSERT INTO options (id, question_id, label, created_by, created_at, sort) VALUES (?, ?, ?, ?, ?, ?)").bind(crypto.randomUUID(), id, l, name, now, i)),
 		]);
+		await bg(notifyQuestion(e, siteOrigin, "added", voter, title, detail, ""));
 		return json({ ok: true, id });
 	}
 
@@ -193,14 +214,31 @@ export const POST: APIRoute = async ({ request }) => {
 		return json({ ok: true });
 	}
 
+	if (action === "subscribe") {
+		if (!needPerson()) return fail(400, "Add your name first.");
+		const email = clean(b.email, 254).toLowerCase();
+		if (!validEmail(email)) return fail(400, "That does not look like an email address.");
+		await e.DB.prepare(
+			"INSERT INTO subscribers (voter_id, name, email, token, created_at, active) VALUES (?, ?, ?, ?, ?, 1) ON CONFLICT(voter_id) DO UPDATE SET name = excluded.name, email = excluded.email, active = 1",
+		).bind(voter, name, email, newToken(), now).run();
+		return json({ ok: true, email: maskEmail(email) });
+	}
+	if (action === "unsubscribe_me") {
+		if (!ID.test(voter)) return fail(400, "Bad request.");
+		await e.DB.prepare("DELETE FROM subscribers WHERE voter_id = ?").bind(voter).run();
+		return json({ ok: true });
+	}
+
 	// Everything below is organizer only.
 	if (!admin) return fail(403, "Organizer passcode needed.");
 
 	if (action === "decide") {
 		const qid = clean(b.question, 64);
-		const o = await e.DB.prepare("SELECT id FROM options WHERE id = ? AND question_id = ?").bind(clean(b.option, 64), qid).first();
+		const o = await e.DB.prepare("SELECT id, label FROM options WHERE id = ? AND question_id = ?").bind(clean(b.option, 64), qid).first<{ id: string; label: string }>();
 		if (!o) return fail(404, "No such option.");
 		await e.DB.prepare("UPDATE questions SET status = 'decided', decided_option = ? WHERE id = ?").bind(clean(b.option, 64), qid).run();
+		const qr = await e.DB.prepare("SELECT title FROM questions WHERE id = ?").bind(qid).first<{ title: string }>();
+		if (qr) await bg(notifyQuestion(e, siteOrigin, "decided", "", qr.title, "", o.label));
 		return json({ ok: true });
 	}
 	if (action === "reopen") {

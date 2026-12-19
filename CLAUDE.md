@@ -117,3 +117,16 @@ D1 binding `DB` (database `kenbrown-trips`, schema and the Friday seed in
 `TRIP_ADMIN` (the organizer: decide questions, delete). For local work put both
 in `.dev.vars` (gitignored) and run `npx wrangler d1 migrations apply
 kenbrown-trips --local` once. Preview versions share the production database.
+
+### Optional email notifications
+
+People can add an email on the sign-in panel. It is stored in the D1 table
+`subscribers` (migration `0003`), never returned by the API (the caller only
+gets a masked copy of their own), and removed by "Stop emails" or the
+one-click link in every message (`src/pages/api/trip-unsubscribe.ts`: GET shows
+a button, POST deletes). Mail goes through Resend from
+`src/utils/trip-mail.ts` on two triggers: a reply to your comment, and a
+question added or decided. It is dormant, with no field shown, until two Worker
+secrets exist: `RESEND_API_KEY` (send-only) and `MAIL_FROM` (an address on a
+domain verified in Resend, e.g. `Oregon trip <trip@kenbrown.net>`). `MAIL_API`
+is a test-only override of the Resend base URL; leave it unset in production.

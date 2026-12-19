@@ -97,6 +97,7 @@ function renderJoin() {
     const passBox = eye(pass);
     const name = h("input", { id: "j-name", type: "text", maxlength: 40, autocomplete: "nickname", "data-key": "j-name", value: me.name });
     const go = h("button", { type: "submit", class: "primary" }, "Join");
+    const mail = h("input", { id: "j-mail", type: "email", maxlength: 254, autocomplete: "email", placeholder: "optional", "data-key": "j-mail" });
     const f = h("form", { class: "panel", onsubmit: async (e) => {
       e.preventDefault();
       const n = name.value.trim(), p = pass.value.trim();
@@ -104,14 +105,24 @@ function renderJoin() {
       me.name = n; me.pass = p; go.disabled = true;
       const r = await api("check");
       go.disabled = false;
-      if (r.ok) { ls.set(K.name, n); ls.set(K.pass, p); say("You're in. Welcome, " + n + "."); render(true); }
+      if (r.ok) {
+        ls.set(K.name, n); ls.set(K.pass, p);
+        const em = mail.value.trim();
+        if (em && data.mail) {
+          const m = await api("subscribe", { email: em });
+          say(m.ok ? "You're in. Emails will go to " + m.email + "." : "You're in, but the email was not saved: " + (m.error || "try again below."), m.ok ? "ok" : "err");
+        } else say("You're in. Welcome, " + n + ".");
+        load(); render(true);
+      }
       else { me.pass = ""; say(r.error || "That did not work.", "err"); }
     } },
       h("p", { class: "lede" }, "Reading is open to everyone. To vote or post, enter the trip passcode Ken gave you and the name to show."),
       h("div", { class: "row" },
         h("div", {}, h("label", { for: "j-pass" }, "Trip passcode"), passBox),
         h("div", {}, h("label", { for: "j-name" }, "Your name"), name),
-        h("div", {}, go)));
+        data.mail ? h("div", {}, h("label", { for: "j-mail" }, "Email (optional)"), mail) : null,
+        h("div", {}, go)),
+      data.mail ? h("p", { class: "fine" }, "Add an email to hear when someone replies to you or a new question is added. Only Ken can see it, it is never shown on the page, and every email has an unsubscribe link.") : null);
     box.replaceChildren(f);
   } else {
     const name = h("input", { id: "j-name", type: "text", maxlength: 40, "data-key": "j-name", value: me.name });
@@ -131,8 +142,33 @@ function renderJoin() {
       h("form", { class: "row", onsubmit: (e) => { e.preventDefault(); const n = name.value.trim(); if (!n) return; me.name = n; ls.set(K.name, n); say("Name saved."); render(true); } },
         h("div", {}, h("label", { for: "j-name" }, "Posting as"), name), h("div", {}, save),
         h("div", {}, h("button", { type: "button", class: "small quiet", onclick: () => { me.pass = ""; ls.del(K.pass); admin = ""; ss.del("trip27.admin"); render(true); } }, "Leave"))),
+      mailRow(),
       org));
   }
+}
+
+/* optional email updates (only when the server has mail turned on) */
+function mailRow() {
+  if (!data.mail) return null;
+  if (data.email) {
+    return h("div", { class: "who" }, h("span", {}, "Email updates go to " + data.email + "."),
+      h("button", { type: "button", class: "small quiet", onclick: async () => {
+        const r = await api("unsubscribe_me");
+        say(r.ok ? "Your email was removed." : (r.error || "That did not work."), r.ok ? "ok" : "err");
+        load();
+      } }, "Stop emails"));
+  }
+  const em = h("input", { id: "m-mail", type: "email", maxlength: 254, autocomplete: "email", placeholder: "you@example.com", "data-key": "m-mail" });
+  return h("form", { class: "row", onsubmit: async (e) => {
+    e.preventDefault();
+    const v = em.value.trim(); if (!v) return;
+    const r = await api("subscribe", { email: v });
+    say(r.ok ? "Done. Emails will go to " + r.email + "." : (r.error || "That did not work."), r.ok ? "ok" : "err");
+    if (r.ok) load();
+  } },
+    h("div", {}, h("label", { for: "m-mail" }, "Email me about replies and new questions (optional)"), em),
+    h("div", {}, h("button", { type: "submit", class: "small" }, "Save email")),
+    h("p", { class: "fine" }, "Only Ken can see it, it is never shown on the page, and every email has an unsubscribe link."));
 }
 
 /* open questions */

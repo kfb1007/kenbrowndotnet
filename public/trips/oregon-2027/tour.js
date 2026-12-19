@@ -8,7 +8,7 @@ const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const $ = (s) => document.querySelector(s);
 
 const STEPS = [
-  { at: "#join", title: "Sign in with the trip code", text: "Start here. Anyone can read, but to vote or comment you enter the trip passcode Ken gave you and the name to show, then press Join. The eye button lets you check what you typed." },
+  { at: "#join", title: "Sign in with the trip code", text: "Start here. Anyone can read, but to vote or comment you enter the trip passcode Ken gave you and the name to show, then press Join. The eye button lets you check what you typed. You can also add an email to hear about replies and new questions." },
   { at: ".controls", title: "Watch the trip", text: "Press Play to follow the route stop by stop, or use Back and Next to step through at your own pace. The numbered pins are the stops." },
   { at: "#days", title: "Jump to any day", text: "Pick a day to fly the map there, or choose Whole trip to see everything at once." },
   { at: "#card", title: "Every stop has a card", text: "It shows the photo, timing, hike stats and what comes next." },

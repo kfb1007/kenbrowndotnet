@@ -62,3 +62,5 @@ details.add form{display:grid;gap:10px;margin-top:6px}
 .pw .eye.on{color:var(--accent)}
 .eye .slash{display:none}
 .eye.on .slash{display:inline}
+
+.fine{flex-basis:100%;margin:6px 0 0;font-size:.85rem;opacity:.75}

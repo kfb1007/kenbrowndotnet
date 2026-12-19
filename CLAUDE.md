@@ -140,7 +140,8 @@ seek the audio. Off by default. The build tools are in `tools/narration/`, outsi
 `public/`:
 
 - `node tools/narration/make-script.mjs` drafts `script.json` from `stops.js`; edit it by hand.
-- `OPENAI_API_KEY=... node tools/narration/build-audio.mjs` makes the clips (cached per
+- `ELEVENLABS_API_KEY=... ELEVENLABS_VOICE_ID=... node tools/narration/build-audio.mjs` (or
+  `OPENAI_API_KEY=...` alone for OpenAI; `--list-voices` shows your ElevenLabs voice ids) makes the clips (cached per
   stop), joins them with ffmpeg, and writes `trip.mp3` and `narration.json`. The key is
   read from the shell only and is never stored. `--mock` makes silent placeholders.
 - Re-run the build after changing stop text or the number of stops; `starts` must have

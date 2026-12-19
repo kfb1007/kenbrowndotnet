@@ -75,9 +75,13 @@ export const GET: APIRoute = async ({ request }) => {
 			mine: c.voter_id === voter,
 		}));
 	let email: string | null = null;
-	if (voter) {
-		const sub = await e.DB.prepare("SELECT email FROM subscribers WHERE voter_id = ? AND active = 1").bind(voter).first<{ email: string }>();
-		if (sub) email = maskEmail(sub.email);
+	if (voter && mailOn(e)) {
+		try {
+			const sub = await e.DB.prepare("SELECT email FROM subscribers WHERE voter_id = ? AND active = 1").bind(voter).first<{ email: string }>();
+			if (sub) email = maskEmail(sub.email);
+		} catch {
+			// subscribers table not migrated yet: the page still works, just without the email row
+		}
 	}
 	return json({ ok: true, mail: mailOn(e), email, questions, comments });
 };

@@ -11,6 +11,7 @@ const $ = (s) => document.querySelector(s);
 const STEPS = [
   { at: "#join", title: "Your account", text: "You are signed in. Change the name shown on your posts, turn email updates on or off, or sign out. Next time, open this page and ask for a new link if your sign-in has expired." },
   { at: ".controls", title: "Watch the trip", text: "Press Play to follow the route stop by stop, or use Back and Next to step through at your own pace. The numbered pins are the stops." },
+  { at: "#narr", opt: true, title: "Hear the trip narrated", text: "Turn Narration on to have a guide talk you through every stop while the map follows along. Play pauses and resumes it, and Back and Next skip the narration to that stop. It stays off until you turn it on, so check your sound." },
   { at: "#days", title: "Jump to any day", text: "Pick a day to fly the map there, or choose Whole trip to see everything at once." },
   { at: "#card", title: "Every stop has a card", text: "It shows the photo, timing, hike stats and what comes next." },
   { at: "#cal", title: "The trip calendar", text: "Each day laid out by the hour. Tap a stop to jump the map to it. Striped blocks are drives." },
@@ -18,7 +19,9 @@ const STEPS = [
     { at: "#discussion", title: "Join the discussion", text: "One open thread for the whole trip. Write a comment about anything, and press Reply under someone else's comment to answer them." },
 ];
 
-let i = 0, card = null, hl = null, opener = null;
+let i = 0, card = null, hl = null, opener = null, steps = STEPS;
+// Optional steps show only when their part of the page is visible (Narration appears only once its audio exists).
+const visible = (s) => { const e = $(s.at); return !!e && !e.hidden; };
 
 function el(tag, cls, text) { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
 
@@ -37,14 +40,14 @@ function onKey(e) {
 
 function show(n) {
   i = n;
-  const s = STEPS[i], target = $(s.at);
+  const s = steps[i], target = $(s.at);
   clear();
   if (target) {
     hl = target; hl.classList.add("tour-hl");
     const big = target.getBoundingClientRect().height > innerHeight * 0.6;
     target.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: big ? "start" : "center" });
   }
-  const last = i === STEPS.length - 1;
+  const last = i === steps.length - 1;
   const next = el("button", "primary", last ? "Done" : "Next");
   next.type = "button";
   next.addEventListener("click", () => (last ? close() : show(i + 1)));
@@ -59,7 +62,7 @@ function show(n) {
   fresh.setAttribute("role", "dialog");
   fresh.setAttribute("aria-labelledby", "tour-title");
   fresh.setAttribute("aria-describedby", "tour-text");
-  const count = el("p", "tour-n", `Step ${i + 1} of ${STEPS.length}`);
+  const count = el("p", "tour-n", `Step ${i + 1} of ${steps.length}`);
   const title = el("h2", "tour-t", s.title); title.id = "tour-title";
   const text = el("p", "tour-x", s.text); text.id = "tour-text";
   const row = el("div", "tour-r", null);
@@ -76,6 +79,7 @@ function show(n) {
 
 function start() {
   if (card) return;
+  steps = STEPS.filter((s) => !s.opt || visible(s));
   // The map plays by itself; hold it while the tour talks.
   const play = document.getElementById("play");
   if (play && play.textContent === "Pause") play.click();

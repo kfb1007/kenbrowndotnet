@@ -3,18 +3,16 @@
 //
 // Reading is public. Writing needs an email sign-in (invite-only, see utils/trip-auth.ts):
 // the person asks for a link, opens it, and gets a session cookie.
-// Deciding a question, moderating and inviting need the organizer passcode (TRIP_ADMIN),
-// a Worker secret that is not in the repo or in any page.
+// Deciding a question, moderating and inviting are for the organizer: a signed-in person
+// who is an admin in the watch app (no separate passcode).
 import type { APIRoute } from "astro";
 import { env } from "cloudflare:workers";
-import { getUser, allowed, makeLoginToken, sessionCookie, sha256hex, COOKIE, type AuthEnv } from "../../utils/trip-auth";
+import { getUser, isOrganizer, allowed, makeLoginToken, sessionCookie, sha256hex, COOKIE, type AuthEnv } from "../../utils/trip-auth";
 import { sendLoginLink, mailOn, validEmail, newToken, maskEmail, notifyReply, notifyMentions, notifyQuestion, type MailEnv } from "../../utils/trip-mail";
 
 export const prerender = false;
 
-interface TripEnv extends AuthEnv {
-	TRIP_ADMIN?: string;
-}
+interface TripEnv extends AuthEnv {}
 
 const HEAD = {
 	"content-type": "application/json; charset=utf-8",
@@ -23,14 +21,6 @@ const HEAD = {
 };
 const json = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status, headers: HEAD });
 const fail = (status: number, error: string) => json({ ok: false, error }, status);
-
-const enc = new TextEncoder();
-async function same(a: string, b: string): Promise<boolean> {
-	const [x, y] = await Promise.all([a, b].map(async (s) => new Uint8Array(await crypto.subtle.digest("SHA-256", enc.encode(s)))));
-	let d = 0;
-	for (let i = 0; i < x.length; i++) d |= x[i] ^ y[i];
-	return d === 0;
-}
 
 const clean = (v: unknown, max: number): string => (typeof v === "string" ? v.replace(/\r\n/g, "\n").trim().slice(0, max) : "");
 const REF = /^(stop:\d{1,2}|day:[0-4]|q:[a-z0-9-]{1,40})$/;
@@ -85,7 +75,7 @@ export const GET: APIRoute = async ({ request }) => {
 			// subscribers table not migrated yet: the page still works, just without the email row
 		}
 	}
-	return json({ ok: true, mail: mailOn(e), email, me: user ? { name: user.name, email: maskEmail(user.email) } : null, questions, comments });
+	return json({ ok: true, mail: mailOn(e), email, me: user ? { name: user.name, email: maskEmail(user.email), admin: await isOrganizer(e, user.email) } : null, questions, comments });
 };
 
 export const POST: APIRoute = async ({ request, locals }) => {
@@ -98,7 +88,6 @@ export const POST: APIRoute = async ({ request, locals }) => {
 		if (c && typeof c.waitUntil === "function") c.waitUntil(safe);
 		else await safe;
 	};
-	if (!e.TRIP_ADMIN) return fail(503, "The discussion is not set up yet.");
 	const origin = request.headers.get("origin");
 	if (origin && origin !== new URL(request.url).origin) return fail(403, "Wrong origin.");
 	if (!(request.headers.get("content-type") ?? "").includes("application/json")) return fail(415, "JSON only.");
@@ -145,20 +134,14 @@ export const POST: APIRoute = async ({ request, locals }) => {
 		return new Response(JSON.stringify({ ok: true }), { headers: h });
 	}
 
-	// The organizer passcode unlocks organizer tools on top of a signed-in session.
-	const givenAdmin = typeof b.admin === "string" ? b.admin.trim() : "";
-	const admin = givenAdmin !== "" && (await same(givenAdmin, e.TRIP_ADMIN.trim()));
-	if (givenAdmin !== "" && !admin) {
-		await strike();
-		return fail(401, "That is not the organizer passcode.");
-	}
-	if (action === "check" && !(await getUser(e, request))) return json({ ok: true, admin, signedIn: false });
+	if (action === "check" && !(await getUser(e, request))) return json({ ok: true, admin: false, signedIn: false });
 
 	// Everything else needs a signed-in person. Their identity comes from the session, never from the page.
 	const user = await getUser(e, request);
 	if (!user) return fail(401, "Sign in with your email first.");
 	const voter = user.id;
 	const name = user.name;
+	const admin = await isOrganizer(e, user.email); // organizer = a watch admin, no separate passcode
 	const needPerson = () => ID.test(voter) && name.length > 0;
 
 	if (action === "check") return json({ ok: true, admin, signedIn: true });
@@ -276,7 +259,7 @@ export const POST: APIRoute = async ({ request, locals }) => {
 	}
 
 	// Everything below is organizer only.
-	if (!admin) return fail(403, "Organizer passcode needed.");
+	if (!admin) return fail(403, "Organizer only.");
 
 	if (action === "invites") {
 		const rows = await e.DB.prepare("SELECT email, name, created_at FROM trip_invites ORDER BY created_at").all();

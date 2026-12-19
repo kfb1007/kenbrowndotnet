@@ -96,3 +96,9 @@ export async function redeem(e: AuthEnv, token: string): Promise<{ session: stri
 	await e.DB.prepare("INSERT INTO trip_sessions (id_hash, user_id, expires_at, created_at) VALUES (?, ?, ?, ?)").bind(await sha256hex(session), user.id, now + SESSION_MS, now).run();
 	return { session, user, isNew };
 }
+
+/** The organizer is whoever is an admin in the watch app, checked on every request. */
+export async function isOrganizer(e: AuthEnv, email: string): Promise<boolean> {
+	const w = await watchUser(e, email.toLowerCase());
+	return !!(w && w.admin);
+}

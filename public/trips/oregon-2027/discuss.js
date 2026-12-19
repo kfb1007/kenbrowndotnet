@@ -11,7 +11,7 @@ const store = (s) => ({
 const ls = store(() => localStorage), ss = store(() => sessionStorage);
 const me = { name: "" }; // set from the server once signed in
 let invites = [], sentTo = "";
-let admin = ss.get("trip27.admin") || "";
+let admin = false; // organizer: set from the server (a watch admin)
 let data = { questions: [], comments: [] }, last = "", loaded = false;
 let replyOpen = null;
 const $ = (id) => document.getElementById(id);
@@ -29,24 +29,6 @@ const h = (tag, props = {}, ...kids) => {
   return e;
 };
 
-/* Passcode field with an eye button that shows or hides what was typed. */
-const SVGNS = "http://www.w3.org/2000/svg";
-function eye(input) {
-  const mk = (t, a) => { const e = document.createElementNS(SVGNS, t); for (const k in a) e.setAttribute(k, a[k]); return e; };
-  const svg = mk("svg", { viewBox: "0 0 24 24", width: "22", height: "22", fill: "none", stroke: "currentColor", "stroke-width": "2", "stroke-linecap": "round", "stroke-linejoin": "round", "aria-hidden": "true" });
-  svg.append(mk("path", { d: "M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z" }), mk("circle", { cx: "12", cy: "12", r: "3" }), mk("path", { class: "slash", d: "M3 3l18 18" }));
-  const b = h("button", { type: "button", class: "eye", "aria-label": "Show passcode", "aria-pressed": "false", title: "Show passcode" }, svg);
-  b.addEventListener("click", () => {
-    const show = input.type === "password";
-    input.type = show ? "text" : "password";
-    b.setAttribute("aria-pressed", show ? "true" : "false");
-    b.setAttribute("aria-label", show ? "Hide passcode" : "Show passcode");
-    b.title = show ? "Hide passcode" : "Show passcode";
-    b.classList.toggle("on", show);
-    input.focus({ preventScroll: true });
-  });
-  return h("div", { class: "pw" }, input, b);
-}
 
 /* messages */
 let toastTimer = 0;
@@ -62,12 +44,11 @@ async function api(action, extra = {}) {
     const r = await fetch(API, {
       method: "POST",
       headers: { "content-type": "application/json" },
-      body: JSON.stringify({ action, admin, ...extra }),
+      body: JSON.stringify({ action, ...extra }),
     });
     const j = await r.json().catch(() => ({ ok: false, error: "Something went wrong." }));
     if (r.status === 401) {
-      if (admin && /organizer/i.test(j.error || "")) { admin = ""; ss.del("trip27.admin"); render(true); }
-      else load(); // the session ended: show the sign-in box again
+      load(); // the session ended: show the sign-in box again
     }
     return j;
   } catch { return { ok: false, error: "Could not reach the server. Check your connection." }; }
@@ -81,6 +62,7 @@ async function load() {
     const s = JSON.stringify(j);
     loaded = true;
     me.name = j.me ? j.me.name : "";
+    admin = !!(j.me && j.me.admin);
     if (s !== last) { last = s; data = j; if (admin && j.me && !invites.length) await loadInvites(); render(); }
   } catch {
     if (!loaded) { $("qlist").replaceChildren(h("p", { class: "empty" }, "Questions and discussion are not available right now.")); $("dlist").replaceChildren(); }
@@ -115,15 +97,6 @@ function renderJoin() {
   } else {
     const name = h("input", { id: "j-name", type: "text", maxlength: 40, "data-key": "j-name", value: me.name });
     const save = h("button", { type: "submit", class: "small" }, "Save name");
-    const org = admin ? organizerPanel() : h("details", { class: "add", "data-key": "org" }, h("summary", {}, "Organizer"),
-      h("form", { class: "acct-org", onsubmit: async (e) => {
-        e.preventDefault();
-        const v = $("o-pass").value.trim(); if (!v) return;
-        admin = v;
-        const r = await api("check");
-        if (r.ok) { ss.set("trip27.admin", v); await loadInvites(); say("Organizer tools on."); render(true); }
-        else { admin = ""; say("That is not the organizer passcode.", "err"); }
-      } }, h("label", { for: "o-pass" }, "Organizer passcode"), eye(h("input", { id: "o-pass", type: "password", autocomplete: "off" })), h("button", { type: "submit", class: "small" }, "Unlock")));
     box.replaceChildren(h("div", { class: "panel acct" },
       h("div", { class: "acct-top" },
         h("form", { class: "acct-name", onsubmit: async (e) => {
@@ -131,9 +104,9 @@ function renderJoin() {
           const r = await api("set_name", { name: n });
           if (r.ok) { say("Name saved."); await load(); } else say(r.error || "That did not work.", "err");
         } }, h("div", { class: "grow" }, h("label", { for: "j-name" }, "Signed in as"), name), save),
-        h("button", { type: "button", class: "small quiet", onclick: async () => { await api("logout"); admin = ""; ss.del("trip27.admin"); invites = []; await load(); render(true); } }, "Sign out")),
+        h("button", { type: "button", class: "small quiet", onclick: async () => { await api("logout"); admin = false; invites = []; await load(); render(true); } }, "Sign out")),
       mailRow(),
-      h("div", { class: "acct-sec" }, org)));
+      admin ? h("div", { class: "acct-sec" }, organizerPanel()) : null));
   }
 }
 
@@ -145,8 +118,7 @@ function organizerPanel() {
   const em = h("input", { id: "iv-mail", type: "email", maxlength: 254, required: true, autocomplete: "off" });
   const nm = h("input", { id: "iv-name", type: "text", maxlength: 40, autocomplete: "off" });
   return h("div", { class: "who" },
-    h("span", {}, "Organizer tools are on. You can decide questions, remove comments and invite people."),
-    h("button", { type: "button", class: "small quiet", onclick: () => { admin = ""; ss.del("trip27.admin"); invites = []; render(true); } }, "Turn off"),
+    h("span", {}, "You are the organizer. You can decide questions, remove comments and invite people."),
     h("div", { class: "invites" },
       h("h3", {}, "Invited travelers"),
       invites.length

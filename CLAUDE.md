@@ -114,10 +114,12 @@ It talks to `src/pages/api/trip.ts`, the one non-prerendered route (plus
 `trip-login.ts` and `trip-unsubscribe.ts`; `assets.run_worker_first: ["/api/*"]`
 in `wrangler.json` makes browser navigations to them reach the Worker instead of
 the static 404 page). It uses the D1 binding `DB` (database `kenbrown-trips`,
-schema and the Friday seed in `migrations/`) and one Worker secret set in the
-Cloudflare dashboard: `TRIP_ADMIN` (the organizer passcode: decide questions,
-delete, invite). For local work put it in `.dev.vars` (gitignored) and run
-`npx wrangler d1 migrations apply kenbrown-trips --local` once. Preview versions
+schema and the Friday seed in `migrations/`). The organizer (decide questions,
+delete, invite) is a signed-in person who is an admin in the watch app, checked on
+every request; there is no organizer passcode and no `TRIP_PASSCODE`/`TRIP_ADMIN`
+secret any more. For local work run
+`npx wrangler d1 migrations apply kenbrown-trips --local` once, and create a
+`users` table in the local `watch` database to test sign-in. Preview versions
 share the production database.
 
 ### Sign-in (invite-only, by email link)

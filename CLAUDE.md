@@ -130,6 +130,22 @@ watch app, checked on every request; there is no passcode and no
 `users` table in the local `watch` database to test sign-in. Preview versions
 share the production database.
 
+### Narration (optional audio that drives the map)
+
+`public/trips/oregon-2027/narration.js` adds a "Narration: off" button, hidden until
+`narration/narration.json` and `narration/trip.mp3` exist next to the page (so the
+files are covered by the sign-in gate). One audio track's clock drives the map: each
+stop's start time is in `narration.json` (`starts`, one per stop), and Back/Next/dots
+seek the audio. Off by default. The build tools are in `tools/narration/`, outside
+`public/`:
+
+- `node tools/narration/make-script.mjs` drafts `script.json` from `stops.js`; edit it by hand.
+- `OPENAI_API_KEY=... node tools/narration/build-audio.mjs` makes the clips (cached per
+  stop), joins them with ffmpeg, and writes `trip.mp3` and `narration.json`. The key is
+  read from the shell only and is never stored. `--mock` makes silent placeholders.
+- Re-run the build after changing stop text or the number of stops; `starts` must have
+  one entry per stop or the button stays hidden.
+
 ### Sign-in (invite-only, by email link)
 
 Nothing is public. A person asks for a one-time sign-in link on the sign-in screen, opens it (`/api/trip-login`: GET shows a button, POST spends

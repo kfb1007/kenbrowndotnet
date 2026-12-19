@@ -1,0 +1,15 @@
+.tour-link{margin:12px 0 0}
+#tour-open{min-height:40px;background:transparent;color:var(--bandink);border-color:#c9dcd3}
+#tour-open:hover{background:#ffffff1a}
+.tour-hl{outline:4px solid var(--accent);outline-offset:-4px;border-radius:10px}
+.tour{position:fixed;left:16px;bottom:16px;z-index:3000;width:min(400px,calc(100vw - 32px));background:var(--panel);color:var(--ink);border:2px solid var(--accent);border-radius:14px;padding:14px 16px 12px;box-shadow:0 8px 30px #0006}
+.tour-n{margin:0;font-size:13px;color:var(--soft);font-weight:600}
+.tour-t{font-size:20px;margin:4px 0 6px}
+.tour-x{margin:0 0 12px;font-size:15.5px}
+.tour-r{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.tour-r .quiet{margin-right:auto;background:transparent}
+.tour-r .primary{background:var(--accent);border-color:var(--accent);color:#1a0d05}
+.tour-r button:disabled{opacity:.45;cursor:default}
+@media(max-width:600px){.tour{left:8px;right:8px;bottom:8px;width:auto}}
+.tour-off{display:flex;gap:8px;align-items:center;margin:10px 0 0;font-size:14px;color:var(--soft);cursor:pointer}
+.tour-off input{width:18px;height:18px;margin:0;accent-color:var(--accent)}

@@ -6,8 +6,8 @@ Guidance for Claude Code when working in this repository.
 
 Ken Brown's personal site, kenbrown.net: a home page plus personal content
 (trips are moving here from kenbrownsecurity.com). Astro 7 with
-`@astrojs/cloudflare` 14, fully prerendered and deployed to Cloudflare Workers
-as static assets. Config is in `wrangler.json` and `astro.config.mjs`.
+`@astrojs/cloudflare` 14, fully prerendered (one exception: the trip discussion API, below) and
+deployed to Cloudflare Workers as static assets. Config is in `wrangler.json` and `astro.config.mjs`.
 
 **Design:** the same Editorial-Technical system as kenbrownsecurity.com
 (`kfb1007/ken-blog-astro`): warm paper `#f7f4ee`, ink `#1c1917`, oxblood
@@ -101,3 +101,57 @@ alt: A 5.6-mile loop from the Lehigh River bridge up the ridge and back.
   `_headers` allows them.
 - The site has no ClientRouter, so `trip-runtime.ts` initialises on load as
   well as on `astro:page-load`.
+
+## Oregon trip page with discussion and voting
+
+`public/trips/oregon-2027/` is a standalone static page (map, calendar, open
+questions, discussion), not an Astro page, so it must follow the CSP: no inline
+code, Leaflet is vendored in `vendor/`, and `app.js` applies `data-st`
+attributes through the CSSOM instead of `style=""`. User text is only ever set
+with `textContent`.
+
+**The whole page is private.** `wrangler.json` points `main` at `src/worker.ts`,
+which wraps the Astro handler: any request under `/trips/oregon-2027/` without a
+valid session gets the sign-in screen (`src/utils/trip-pages.ts`, no scripts; a
+plain form post to `/api/trip-signin`) or a 401 for files, so the page, scripts,
+map data and photos are never served to signed-out visitors. `assets.run_worker_first`
+(`/api/*`, `/trips/oregon-2027`, `/trips/oregon-2027/*`) makes the Worker see those
+requests before the static assets. Keep new files for this page inside
+`public/trips/oregon-2027/` so they are covered.
+
+It talks to `src/pages/api/trip.ts`, the one non-prerendered data route (plus
+`trip-login.ts`, `trip-signin.ts` and `trip-unsubscribe.ts`); every call needs a
+signed-in session, reading included. It uses the D1 binding `DB` (database
+`kenbrown-trips`, schema and the Friday seed in `migrations/`). The organizer
+(decide questions, delete, invite) is a signed-in person who is an admin in the
+watch app, checked on every request; there is no passcode and no
+`TRIP_PASSCODE`/`TRIP_ADMIN` secret any more. For local work run
+`npx wrangler d1 migrations apply kenbrown-trips --local` once, and create a
+`users` table in the local `watch` database to test sign-in. Preview versions
+share the production database.
+
+### Sign-in (invite-only, by email link)
+
+Nothing is public. A person asks for a one-time sign-in link on the sign-in screen, opens it (`/api/trip-login`: GET shows a button, POST spends
+the link and sets the `trip27_s` session cookie, 90 days), and then posts as that
+account. Logic is in `src/utils/trip-auth.ts`; tables are `trip_invites`,
+`trip_users`, `trip_login_tokens`, `trip_sessions` (migration `0004`; only hashes
+of links and session ids are stored). An address may sign in if the organizer
+invited it (organizer tools on the page) or if it is an admin in the watch app's
+`users` table. The second binding `WATCH_DB` (database `watch`, the watch.kenbrown.xyz
+app) is **read-only: only ever SELECT from it**; it supplies display names and
+the admin check, and the code falls back to the invite list if it is unreachable.
+Sign-in links are emailed through Resend, so sign-in needs the two mail secrets below.
+
+### Optional email notifications
+
+Every account has an email (the one it signed in with). Notifications use the D1 table
+`subscribers` (migration `0003`; rows are created when an account first signs in), never returned by the API (the caller only
+gets a masked copy of their own), and removed by "Stop emails" or the
+one-click link in every message (`src/pages/api/trip-unsubscribe.ts`: GET shows
+a button, POST deletes). Mail goes through Resend from
+`src/utils/trip-mail.ts` on two triggers: a reply to your comment, and a
+question added or decided. It is dormant, with no field shown, until two Worker
+secrets exist: `RESEND_API_KEY` (send-only) and `MAIL_FROM` (an address on a
+domain verified in Resend, e.g. `Oregon trip <trip@kenbrown.net>`). `MAIL_API`
+is a test-only override of the Resend base URL; leave it unset in production.

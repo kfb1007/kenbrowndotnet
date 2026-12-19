@@ -1,0 +1,96 @@
+header .back{margin:0 0 6px;font-size:14px}
+header .back a{color:#c9dcd3}
+.talk{max-width:1240px;margin:0 auto;padding:28px 16px 4px}
+.talk h2{font-size:clamp(26px,3vw,34px);margin-bottom:6px}
+.talk .lede{color:var(--soft);margin:0 0 14px;max-width:70ch}
+.talk input,.talk textarea,.talk select{font:inherit;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 12px;min-height:44px;width:100%}
+.talk textarea{min-height:88px;resize:vertical}
+.talk label{display:block;font-weight:600;font-size:14px;margin:0 0 4px}
+.talk input:focus-visible,.talk textarea:focus-visible,.talk select:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+.row{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;align-items:end}
+.msg{margin:8px 0 0;font-size:14px;min-height:1.2em}
+.msg.err{color:light-dark(#b3261e,#ff8a80)}
+.msg.ok{color:light-dark(#2e7d32,#7bd389)}
+.who{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.who span{margin-right:auto}
+button.primary{background:var(--accent);border-color:var(--accent);color:#1a0d05}
+button.quiet{background:transparent}
+button.small{min-height:36px;padding:0 10px;font-size:14px}
+button.danger{color:light-dark(#b3261e,#ff8a80)}
+.q{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin:0 0 16px}
+.q h3{font-size:20px;margin:0 0 4px}
+.q .detail{margin:0 0 10px;color:var(--soft)}
+.chip{display:inline-block;font-size:13px;font-weight:600;border-radius:99px;padding:1px 9px;border:1px solid var(--line);color:var(--soft);margin-left:8px;vertical-align:middle}
+.chip.decided{background:var(--band);color:var(--bandink);border-color:var(--band)}
+.opt{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 12px;border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin:0 0 10px;background:var(--bg)}
+.opt.mine{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent) inset}
+.opt.win{border-color:var(--d1);box-shadow:0 0 0 2px var(--d1) inset}
+.opt h4{margin:0;font-family:"Source Serif 4",Georgia,serif;font-size:17px}
+.opt p{margin:3px 0;font-size:15px}
+.opt .st{color:var(--soft);font-size:14px}
+.opt .by{color:var(--soft);font-size:13px}
+.bar{grid-column:1/-1;height:8px;border-radius:99px;background:var(--line);overflow:hidden}
+.bar i{display:block;height:100%;background:var(--accent);min-width:0}
+.tally{grid-column:1/-1;font-size:14px;color:var(--soft)}
+.tally b{color:var(--ink)}
+.acts{display:flex;flex-wrap:wrap;gap:8px;align-items:flex-start}
+details.add{margin:8px 0 0}
+details.add summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center}
+details.add form{display:grid;gap:10px;margin-top:6px}
+.dfilter{display:flex;gap:10px;align-items:center;margin:16px 0 8px;max-width:420px}
+.dfilter label{margin:0;white-space:nowrap}
+.cm{border:1px solid var(--line);border-radius:12px;background:var(--panel);padding:12px 14px;margin:0 0 12px}
+.cm .meta{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:baseline;font-size:14px;color:var(--soft)}
+.cm .meta b{color:var(--ink);font-size:16px}
+.cm .body{margin:6px 0;white-space:pre-wrap;overflow-wrap:anywhere}
+.cm .gone{color:var(--soft);font-style:italic}
+.cm .re{margin:10px 0 0 14px;padding-left:12px;border-left:3px solid var(--line)}
+.cm .re .cm{border:0;padding:6px 0;margin:0;background:transparent}
+.cm form{display:grid;gap:8px;margin-top:8px}
+.refchip{font:600 13px "Source Sans 3",sans-serif;min-height:28px;padding:0 10px;border-radius:99px;background:color-mix(in srgb,var(--accent) 18%,var(--panel));border-color:transparent}
+.discuss-btn{margin-top:12px;min-height:40px;font-size:14px}
+.empty{color:var(--soft);padding:8px 0}
+.lock{color:var(--soft);font-size:14px;margin:6px 0 0}
+.toast{position:fixed;left:16px;bottom:16px;right:16px;max-width:460px;z-index:2000;background:var(--band);color:var(--bandink);border-radius:10px;padding:12px 16px;box-shadow:0 4px 18px #0005}
+.toast.err{background:#8d1d17;color:#fff}
+.toast[hidden]{display:none}
+.pw{position:relative}
+.pw input{padding-right:52px}
+.pw .eye{position:absolute;top:0;right:0;width:48px;min-height:44px;height:100%;padding:0;display:grid;place-items:center;background:transparent;border:0;border-radius:0 10px 10px 0;color:var(--soft)}
+.pw .eye:hover{color:var(--ink)}
+.pw .eye.on{color:var(--accent)}
+.eye .slash{display:none}
+.eye.on .slash{display:inline}
+
+.fine{flex-basis:100%;margin:6px 0 0;font-size:.85rem;opacity:.75}
+
+.mention{font-weight:600;color:var(--accent);background:rgba(255,122,61,.14);border-radius:4px;padding:0 3px}
+.mention.me{background:rgba(255,122,61,.32)}
+.mlist{display:flex;flex-direction:column;margin-top:4px;border:1px solid rgba(128,128,128,.4);border-radius:10px;overflow:hidden;max-width:20rem;background:var(--card,Canvas)}
+.mlist[hidden]{display:none}
+.mopt{font:inherit;text-align:left;padding:8px 12px;border:0;background:transparent;color:inherit;cursor:pointer}
+.mopt.on,.mopt:hover{background:rgba(255,122,61,.22)}
+
+.invites{flex-basis:100%;margin-top:6px}
+.invites h3{margin:0 0 6px;font-size:1rem}
+.invites ul{margin:0 0 8px;padding-left:1.1rem}
+.invites li{margin:4px 0}
+
+/* signed-in account panel */
+.acct{display:grid;gap:0}
+.acct-top{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px;padding-bottom:14px}
+.acct-name{display:flex;align-items:flex-end;gap:8px;flex:1 1 20rem;max-width:32rem}
+.acct-name .grow{flex:1;min-width:0}
+.acct button.small{min-height:44px;padding:0 14px;white-space:nowrap}
+.acct-sec{border-top:1px solid var(--line);padding:12px 0 0;margin:0 0 12px}
+.acct-sec:last-child{margin-bottom:0}
+.acct .who{min-height:44px}
+.acct details.add{margin:0}
+.acct details.add summary{min-height:36px}
+details.add form.acct-org{grid-template-columns:minmax(0,1fr) auto;align-items:end;gap:8px 8px;max-width:32rem}
+.acct-org label{grid-column:1/-1;margin:0}
+.acct-org .pw{min-width:0}
+.acct .invites{border-top:1px solid var(--line);padding-top:12px;margin-top:8px}
+.invites .fine{margin:0 0 12px}
+.invites .row button{min-height:44px}

@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Oregon trip, Aug 12 to 16, 2027 | Ken Brown</title>
+<meta name="description" content="Trip plan for Ken, Ben and Kate: Crater Lake, the Upper Rogue, the redwood coast and Medford. A route replay map, a day by day calendar, open questions to vote on and a standing discussion.">
+<meta name="robots" content="noindex">
+<link rel="stylesheet" href="vendor/leaflet.css">
+<link rel="stylesheet" href="trip.css">
+<link rel="stylesheet" href="discuss.css">
+<link rel="stylesheet" href="tour.css">
+</head>
+<body>
+<header>
+<p class="back"><a href="/">kenbrown.net</a></p>
+<h1>Oregon trip, Aug 12 to 16, 2027</h1>
+<p>Ken, Ben and Kate: Crater Lake, the Upper Rogue, the redwood coast at Crescent City and a last day around Medford. Press Play to follow the trip stop by stop, then scroll down to vote on the open questions and join the discussion.</p>
+<p class="tour-link"><button type="button" id="tour-open">Take the tour</button></p>
+</header>
+
+<section class="talk" id="join" aria-labelledby="join-h">
+<h2 id="join-h">Your account</h2>
+<div id="joinbox"></div>
+</section>
+
+<nav class="days" id="days" aria-label="Jump to a day"></nav>
+<div class="stage">
+<div id="map" role="region" aria-label="Trip map"></div>
+<aside>
+<div class="photo" id="photo"></div>
+<div class="card" id="card" aria-live="polite"></div>
+<div class="dots" id="dots" aria-label="Stops"></div>
+<div class="controls">
+<button id="prev" aria-label="Previous stop">Back</button>
+<button id="play">Pause</button>
+<button id="next" aria-label="Next stop">Next</button>
+<span class="count" id="count"></span>
+</div>
+</aside>
+</div>
+<div class="list">
+<h2>Trip calendar</h2>
+<p>Each block shows the stop, its location and how long you're there; striped blocks are drives (Google Maps times, no traffic). Tap a stop to jump the map there. Lines on the map join the stops in order; they are not the driving route.</p>
+<div class="cal" id="cal"></div>
+</div>
+
+<section class="talk" id="questions" aria-labelledby="q-h">
+<h2 id="q-h">Open questions</h2>
+<p class="lede">Pick the option you prefer. You can change your vote until Ken marks the question decided.</p>
+<div id="qlist" aria-live="polite"></div>
+<div id="qadd"></div>
+</section>
+
+<section class="talk" id="discussion" aria-labelledby="d-h">
+<h2 id="d-h">Trip discussion</h2>
+<p class="lede">One open thread for the whole trip. Ask a question, share a suggestion or note, and reply to what others write.</p>
+<div id="dcompose"></div>
+<div id="dlist" aria-live="polite"></div>
+</section>
+
+<footer>
+<h3>Notes</h3>
+<p>Stops and coordinates come from the Oregon Trip Itinerary doc and its My Maps file (Dec 17 version). Hike difficulty, length, climb and time are AllTrails figures. Drive times are Google Maps estimates looked up Dec 19, 2026 with no traffic, so allow extra for park entrance lines and summer traffic. Meadow House and the Crescent City rental are pinned at the town, not the exact house, and Natural Bridge at the campground by the trail. The Crater Lake outline is drawn as an approximate circle. County and state lines: U.S. Census Bureau, via us-atlas. Nothing on this map is booked.</p>
+<h3>Photo credits</h3>
+<ul id="credits"></ul>
+<p>Photos are resized and cropped from the originals.</p>
+</footer>
+<script src="basemap.js"></script>
+<script src="stops.js"></script>
+<script src="routes.js"></script>
+<script src="vendor/leaflet.js"></script>
+<script src="app.js"></script>
+<script src="discuss.js"></script>
+<script src="tour.js"></script>
+</body>
+</html>

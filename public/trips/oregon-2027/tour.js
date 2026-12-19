@@ -1,0 +1,86 @@
+/* First-visit tour of the Oregon trip page. Shows once, then "Take the tour" in the header replays it.
+   No inline styles: the card is docked by CSS and the highlighted part gets a class. */
+(() => {
+const KEY = "trip27.tour";
+const get = () => { try { return localStorage.getItem(KEY); } catch { return null; } };
+const set = () => { try { localStorage.setItem(KEY, "done"); } catch {} };
+const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const $ = (s) => document.querySelector(s);
+
+const STEPS = [
+  { at: ".controls", title: "Watch the trip", text: "Press Play to follow the route stop by stop, or use Back and Next to step through at your own pace. The numbered pins are the stops." },
+  { at: "#days", title: "Jump to any day", text: "Pick a day to fly the map there, or choose Whole trip to see everything at once." },
+  { at: "#card", title: "Every stop has a card", text: "It shows the photo, timing, hike stats and what comes next. Press \"Discuss this stop\" under the card to start a conversation about that stop." },
+  { at: "#cal", title: "The trip calendar", text: "Each day laid out by the hour. Tap a stop to jump the map to it. Striped blocks are drives." },
+  { at: "#join", title: "Join in to vote and post", text: "Anyone can read. To vote or comment, enter the trip passcode Ken gave you and the name to show, then press Join." },
+  { at: "#questions", title: "Vote on open questions", text: "Pick your option on each question. You can change your vote until Ken marks the question decided. Use \"Suggest another option\" or \"Propose a new question\" to add your own." },
+  { at: "#discussion", title: "Add to the discussion", text: "Write a comment and use About to point it at a day, a stop or a question. Press Reply under any comment, and use Show to see just one topic." },
+];
+
+let i = 0, card = null, hl = null, opener = null;
+
+function el(tag, cls, text) { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+
+function clear() { if (hl) { hl.classList.remove("tour-hl"); hl = null; } }
+
+function close(markDone) {
+  clear();
+  if (card) { card.remove(); card = null; }
+  document.removeEventListener("keydown", onKey, true);
+  if (markDone) set();
+  if (opener && document.contains(opener)) opener.focus({ preventScroll: true });
+}
+
+function onKey(e) {
+  if (e.key === "Escape") { e.preventDefault(); close(true); }
+}
+
+function show(n) {
+  i = n;
+  const s = STEPS[i], target = $(s.at);
+  clear();
+  if (target) {
+    hl = target; hl.classList.add("tour-hl");
+    const big = target.getBoundingClientRect().height > innerHeight * 0.6;
+    target.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: big ? "start" : "center" });
+  }
+  const last = i === STEPS.length - 1;
+  const next = el("button", "primary", last ? "Done" : "Next");
+  next.type = "button";
+  next.addEventListener("click", () => (last ? close(true) : show(i + 1)));
+  const back = el("button", "", "Back");
+  back.type = "button"; back.disabled = i === 0;
+  back.addEventListener("click", () => show(i - 1));
+  const skip = el("button", "quiet", "Skip tour");
+  skip.type = "button";
+  skip.addEventListener("click", () => close(true));
+
+  const fresh = el("div", "tour", null);
+  fresh.setAttribute("role", "dialog");
+  fresh.setAttribute("aria-labelledby", "tour-title");
+  fresh.setAttribute("aria-describedby", "tour-text");
+  const count = el("p", "tour-n", `Step ${i + 1} of ${STEPS.length}`);
+  const title = el("h2", "tour-t", s.title); title.id = "tour-title";
+  const text = el("p", "tour-x", s.text); text.id = "tour-text";
+  const row = el("div", "tour-r", null);
+  row.append(skip, back, next);
+  fresh.append(count, title, text, row);
+  if (card) card.replaceWith(fresh); else document.body.append(fresh);
+  card = fresh;
+  next.focus({ preventScroll: true });
+}
+
+function start() {
+  if (card) return;
+  // The map plays by itself; hold it while the tour talks.
+  const play = document.getElementById("play");
+  if (play && play.textContent === "Pause") play.click();
+  opener = document.activeElement && document.activeElement !== document.body ? document.activeElement : $("#tour-open");
+  document.addEventListener("keydown", onKey, true);
+  show(0);
+}
+
+const btn = document.getElementById("tour-open");
+if (btn) btn.addEventListener("click", start);
+if (!get() && !location.hash) setTimeout(start, reduce ? 300 : 1800);
+})();

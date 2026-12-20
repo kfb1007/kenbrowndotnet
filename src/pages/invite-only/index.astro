@@ -1,0 +1,21 @@
+---
+import BaseHead from '../../components/BaseHead.astro';
+import Header from '../../components/Header.astro';
+import Footer from '../../components/Footer.astro';
+import { SITE_TITLE } from '../../consts';
+---
+
+<html lang="en">
+	<head>
+		<BaseHead title={`Invite Only | ${SITE_TITLE}`} description="Sign in to the Oregon trip with your invitation." />
+	</head>
+	<body>
+		<Header />
+		<main class="mx-auto max-w-5xl px-4 py-12 lg:px-6 lg:py-20">
+			<h1 class="display text-5xl md:text-6xl">Invite Only</h1>
+			<p class="mt-6 font-serif text-lg">If you received an invitation to the Oregon trip, sign in to view the plans.</p>
+			<a class="mt-6 inline-block rounded-lg bg-accent px-6 py-3 font-semibold text-paper hover:bg-ink" href="/trips/oregon-2027/">Sign in to Oregon</a>
+		</main>
+		<Footer />
+	</body>
+</html>

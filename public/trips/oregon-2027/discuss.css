@@ -78,19 +78,14 @@ details.add form{display:grid;gap:10px;margin-top:6px}
 .invites li{margin:4px 0}
 
 /* signed-in account panel */
-.acct{display:grid;gap:0}
-.acct-top{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px;padding-bottom:14px}
-.acct-name{display:flex;align-items:flex-end;gap:8px;flex:1 1 20rem;max-width:32rem}
-.acct-name .grow{flex:1;min-width:0}
-.acct button.small{min-height:44px;padding:0 14px;white-space:nowrap}
-.acct-sec{border-top:1px solid var(--line);padding:12px 0 0;margin:0 0 12px}
-.acct-sec:last-child{margin-bottom:0}
-.acct .who{min-height:44px}
-.acct details.add{margin:0}
-.acct details.add summary{min-height:36px}
-details.add form.acct-org{grid-template-columns:minmax(0,1fr) auto;align-items:end;gap:8px 8px;max-width:32rem}
-.acct-org label{grid-column:1/-1;margin:0}
-.acct-org .pw{min-width:0}
+.trip-top{display:flex;align-items:center;justify-content:space-between;min-height:44px}
+.trip-top .back{margin:0}
+header .screen-tip{font-size:14px;color:inherit}
+#account{position:relative;font-size:15px}
+#account summary,.acct summary{cursor:pointer;padding:10px}
+#logout{position:absolute;right:0;top:100%;z-index:1100;min-width:8rem;min-height:44px;background:white;color:#143e33;border:1px solid var(--line);border-radius:8px;cursor:pointer;box-shadow:0 4px 14px #0003}
+#logout:hover,#logout:focus-visible{background:#e4f1ea}
+#joinbox[hidden]{display:none}
 .acct .invites{border-top:1px solid var(--line);padding-top:12px;margin-top:8px}
 .invites .fine{margin:0 0 12px}
 .invites .row button{min-height:44px}

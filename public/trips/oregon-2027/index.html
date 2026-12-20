@@ -13,16 +13,20 @@
 </head>
 <body>
 <header>
+<div class="trip-top">
 <p class="back"><a href="/">kenbrown.net</a></p>
+<details id="account" hidden>
+<summary>Account</summary>
+<button type="button" id="logout">Log out</button>
+</details>
+</div>
 <h1>Oregon trip, Aug 12 to 16, 2027</h1>
 <p>Ken, Ben and Kate: Crater Lake, the Upper Rogue, the redwood coast at Crescent City and a last day around Medford. Press Play to follow the trip stop by stop, then scroll down to vote on the open questions and join the discussion.</p>
+<p class="screen-tip">The map and calendar are easier to read on a tablet or computer.</p>
 <p class="tour-link"><button type="button" id="tour-open">Take the tour</button></p>
 </header>
 
-<section class="talk" id="join" aria-labelledby="join-h">
-<h2 id="join-h">Your account</h2>
-<div id="joinbox"></div>
-</section>
+<div class="talk" id="joinbox" hidden></div>
 
 <nav class="days" id="days" aria-label="Jump to a day"></nav>
 <div class="stage">

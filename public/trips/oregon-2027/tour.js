@@ -9,7 +9,7 @@ const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const $ = (s) => document.querySelector(s);
 
 const STEPS = [
-  { at: "#join", title: "Your account", text: "You are signed in. Change the name shown on your posts, turn email updates on or off, or sign out. Next time, open this page and ask for a new link if your sign-in has expired." },
+  { at: "header", title: "Explore Oregon", text: "Follow the route on the map, then vote and join the discussion. To log out, open Account in the upper right." },
   { at: ".controls", title: "Watch the trip", text: "Press Play to follow the route stop by stop, or use Back and Next to step through at your own pace. The numbered pins are the stops." },
   { at: "#narr", opt: true, title: "Hear the trip narrated", text: "Turn Narration on to have a guide talk you through every stop while the map follows along. Play pauses and resumes it, and Back and Next skip the narration to that stop. It stays off until you turn it on, so check your sound." },
   { at: "#days", title: "Jump to any day", text: "Pick a day to fly the map there, or choose Whole trip to see everything at once." },
@@ -45,7 +45,7 @@ function show(n) {
   if (target) {
     hl = target; hl.classList.add("tour-hl");
     const big = target.getBoundingClientRect().height > innerHeight * 0.6;
-    target.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: big ? "start" : "center" });
+    target.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: i === 0 || big ? "start" : "center" });
   }
   const last = i === steps.length - 1;
   const next = el("button", "primary", last ? "Done" : "Next");

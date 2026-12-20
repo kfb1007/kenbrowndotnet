@@ -70,8 +70,28 @@ async function load() {
 
 const when = (t) => new Date(t).toLocaleString([], { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" });
 
-/* sign in (email link), account row, organizer tools */
+/* sign in (email link), account menu, organizer tools */
+const account = $("account");
+document.addEventListener("click", (event) => {
+  if (!account.contains(event.target)) account.open = false;
+});
+account.addEventListener("keydown", (event) => {
+  if (event.key === "Escape") {
+    account.open = false;
+    account.querySelector("summary").focus();
+  }
+});
+$("logout").addEventListener("click", async () => {
+  $("logout").disabled = true;
+  const result = await api("logout");
+  if (result.ok) return location.reload();
+  $("logout").disabled = false;
+  say(result.error || "Could not log out. Please try again.", "err");
+});
+
 function renderJoin() {
+  account.hidden = !joined();
+  $("joinbox").hidden = joined() && !admin;
   const box = $("joinbox");
   if (!joined()) {
     if (!data.mail && loaded) { box.replaceChildren(h("p", { class: "lock" }, "Sign-in is not switched on yet. You can read everything; posting and voting open soon.")); return; }
@@ -94,18 +114,9 @@ function renderJoin() {
         h("div", {}, go)));
     box.replaceChildren(f);
   } else {
-    const name = h("input", { id: "j-name", type: "text", maxlength: 40, "data-key": "j-name", value: me.name });
-    const save = h("button", { type: "submit", class: "small" }, "Save name");
-    box.replaceChildren(h("div", { class: "panel acct" },
-      h("div", { class: "acct-top" },
-        h("form", { class: "acct-name", onsubmit: async (e) => {
-          e.preventDefault(); const n = name.value.trim(); if (!n) return;
-          const r = await api("set_name", { name: n });
-          if (r.ok) { say("Name saved."); await load(); } else say(r.error || "That did not work.", "err");
-        } }, h("div", { class: "grow" }, h("label", { for: "j-name" }, "Your name"), name), save),
-        h("button", { type: "button", class: "small quiet", onclick: async () => { await api("logout"); admin = false; invites = []; await load(); render(true); } }, "Sign out")),
-      mailRow(),
-      admin ? h("div", { class: "acct-sec" }, organizerPanel()) : null));
+    box.replaceChildren();
+    if (admin) box.append(h("details", { class: "panel acct", "data-key": "organizer" },
+      h("summary", {}, "Manage invitations"), organizerPanel()));
   }
 }
 
@@ -137,25 +148,6 @@ function organizerPanel() {
         h("div", {}, h("label", { for: "iv-mail" }, "Email to invite"), em),
         h("div", {}, h("label", { for: "iv-name" }, "Name (optional)"), nm),
         h("div", {}, h("button", { type: "submit", class: "small" }, "Invite")))));
-}
-
-/* optional email updates (only when the server has mail turned on) */
-function mailRow() {
-  if (!data.mail) return null;
-  if (data.email) {
-    return h("div", { class: "who acct-sec" }, h("span", {}, "Email updates go to " + data.email + "."),
-      h("button", { type: "button", class: "small quiet", onclick: async () => {
-        const r = await api("unsubscribe_me");
-        say(r.ok ? "Email updates are off." : (r.error || "That did not work."), r.ok ? "ok" : "err");
-        load();
-      } }, "Stop emails"));
-  }
-  return h("div", { class: "who acct-sec" }, h("span", {}, "Email updates are off."),
-    h("button", { type: "button", class: "small quiet", onclick: async () => {
-      const r = await api("subscribe");
-      say(r.ok ? "Email updates are on." : (r.error || "That did not work."), r.ok ? "ok" : "err");
-      load();
-    } }, "Turn on"));
 }
 
 /* open questions */

@@ -1,0 +1,15 @@
+/* Guided tour: the docked card and the highlight. Same layout as the Oregon trip tour, in this deck's colours. */
+.tour-link{margin:12px 0 0}
+#tour-open{font-size:14px;padding:6px 14px;border-color:var(--lapis);color:var(--lapis)}
+#tour-open:hover{background:var(--lapis-soft)}
+.tour-hl{outline:3px solid var(--lapis);outline-offset:4px;border-radius:12px}
+.tour{position:fixed;left:16px;bottom:16px;z-index:3000;width:min(400px,calc(100vw - 32px));background:var(--surface);color:var(--ink);border:2px solid var(--lapis);border-radius:14px;padding:14px 16px 12px;box-shadow:0 8px 30px #1c19173d}
+.tour-n{margin:0;font-family:var(--mono);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--lapis)}
+.tour-t{font-family:var(--display);font-weight:600;font-size:21px;line-height:1.2;margin:4px 0 6px}
+.tour-x{margin:0 0 12px;font-size:15.5px}
+.tour-r{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.tour-r .btn{font-size:14px;padding:8px 14px}
+.tour-r .quiet{margin-right:auto;background:transparent;border-color:transparent;color:var(--muted)}
+.tour-off{display:flex;gap:8px;align-items:center;margin:10px 0 0;font-size:14px;color:var(--muted);cursor:pointer}
+.tour-off input{width:18px;height:18px;margin:0;accent-color:var(--lapis)}
+@media(max-width:600px){.tour{left:8px;right:8px;bottom:8px;width:auto}}

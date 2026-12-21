@@ -89,3 +89,4 @@ header .screen-tip{font-size:14px;color:inherit}
 .acct .invites{border-top:1px solid var(--line);padding-top:12px;margin-top:8px}
 .invites .fine{margin:0 0 12px}
 .invites .row button{min-height:44px}
+.invites .row>div[hidden]{display:none}

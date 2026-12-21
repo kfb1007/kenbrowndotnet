@@ -10,7 +10,7 @@ const store = (s) => ({
 });
 const ls = store(() => localStorage), ss = store(() => sessionStorage);
 const me = { name: "" }; // set from the server once signed in
-let invites = [], sentTo = "";
+let invites = [], people = [], mailOn = false, sentTo = "";
 let admin = false; // organizer: set from the server (a watch admin)
 let data = { questions: [], comments: [] }, last = "", loaded = false;
 let replyOpen = null;
@@ -123,10 +123,31 @@ function renderJoin() {
 async function loadInvites() {
   const r = await api("invites");
   invites = r.ok ? r.invites : [];
+  people = r.ok && Array.isArray(r.people) ? r.people : [];
+  mailOn = !!(r.ok && r.mail);
 }
 function organizerPanel() {
-  const em = h("input", { id: "iv-mail", type: "email", maxlength: 254, required: true, autocomplete: "off" });
+  const NEW = "__new__";
+  const em = h("input", { id: "iv-mail", type: "email", maxlength: 254, autocomplete: "off" });
   const nm = h("input", { id: "iv-name", type: "text", maxlength: 40, autocomplete: "off" });
+  // Picker: people already in the database (trip accounts and watch users) who are not invited yet,
+  // then "Not listed" for anyone else. Names and emails go in with textContent via h().
+  const pick = h("select", { id: "iv-pick" },
+    h("option", { value: "" }, people.length ? "Choose a person..." : "No one else in the database yet"),
+    people.map((p) => h("option", { value: p.email }, (p.name ? p.name + " " : "") + "<" + p.email + ">")),
+    h("option", { value: NEW }, "Not listed: invite a new person by email"));
+  const newBits = [
+    h("div", {}, h("label", { for: "iv-mail" }, "Email to invite"), em),
+    h("div", {}, h("label", { for: "iv-name" }, "Name (optional)"), nm),
+  ];
+  const sync = () => {
+    const isNew = pick.value === NEW;
+    for (const d of newBits) d.hidden = !isNew;
+    em.required = isNew;
+  };
+  pick.addEventListener("change", () => { sync(); if (pick.value === NEW) em.focus(); });
+  if (!people.length) pick.value = NEW;
+  sync();
   return h("div", { class: "who" },
     h("span", {}, "You are the organizer. You can decide questions, remove comments and invite people."),
     h("div", { class: "invites" },
@@ -141,12 +162,22 @@ function organizerPanel() {
         : h("p", { class: "fine" }, "No one invited yet."),
       h("form", { class: "row", onsubmit: async (e) => {
         e.preventDefault();
-        const r = await api("invite_add", { email: em.value.trim(), inviteName: nm.value.trim() });
+        let body;
+        if (pick.value === NEW) body = { email: em.value.trim().toLowerCase(), inviteName: nm.value.trim() };
+        else {
+          const p = people.find((x) => x.email === pick.value);
+          if (!p) return say("Choose a person, or pick Not listed.", "err");
+          body = { email: p.email, inviteName: p.name || "" };
+        }
+        const r = await api("invite_add", body);
         if (!r.ok) return say(r.error || "That did not work.", "err");
-        say("Invited. They can now ask for a sign-in link."); await loadInvites(); render(true);
+        say(r.emailed ? "Invited. We emailed " + body.email + " how to sign in."
+          : mailOn ? "Added to the invite list, but the invite email did not send. Tell them to sign in with " + body.email + "."
+          : "Invited. Email is off, so tell them to sign in with " + body.email + ".", r.emailed || !mailOn ? "ok" : "err");
+        await loadInvites(); render(true);
       } },
-        h("div", {}, h("label", { for: "iv-mail" }, "Email to invite"), em),
-        h("div", {}, h("label", { for: "iv-name" }, "Name (optional)"), nm),
+        h("div", {}, h("label", { for: "iv-pick" }, "Person to invite"), pick),
+        newBits,
         h("div", {}, h("button", { type: "submit", class: "small" }, "Invite")))));
 }
 

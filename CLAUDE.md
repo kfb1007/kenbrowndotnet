@@ -160,6 +160,12 @@ app) is **read-only: only ever SELECT from it**; it supplies display names and
 the admin check, and the code falls back to the invite list if it is unreachable.
 Sign-in links are emailed through Resend, so sign-in needs the two mail secrets below.
 
+The organizer panel ("Manage invitations") has a picker of people already in the
+database (`trip_users` plus watch `users`, read with SELECT only, minus anyone already
+invited) and a "Not listed" choice that shows the email and name fields. Either way
+`invite_add` adds the address to `trip_invites` and, when mail is on, sends an invitation
+email (`sendInvite`) that points to the sign-in screen; it carries no sign-in link.
+
 ### Optional email notifications
 
 Every account has an email (the one it signed in with). Notifications use the D1 table

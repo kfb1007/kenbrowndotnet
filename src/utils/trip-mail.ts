@@ -109,3 +109,26 @@ export async function sendLoginLink(e: MailEnv, origin: string, to: string, toke
 		return false;
 	}
 }
+
+/** The invitation email: points to the sign-in screen, where they ask for their own one-time link.
+ *  It carries no sign-in link, so a forwarded or old invite cannot be used to sign in. */
+export async function sendInvite(e: MailEnv, origin: string, to: string, name: string, from: string) {
+	if (!mailOn(e)) return false;
+	try {
+		const r = await fetch((e.MAIL_API || "https://api.resend.com") + "/emails", {
+			method: "POST",
+			headers: { authorization: `Bearer ${e.RESEND_API_KEY}`, "content-type": "application/json" },
+			body: JSON.stringify({
+				from: e.MAIL_FROM,
+				to: [to],
+				subject: oneLine(`${from} invited you to the Oregon trip page`),
+				text: `Hi${name ? " " + name : ""},\n\n${from} invited you to the private page for the Oregon trip (Aug 12 to 16, 2027): the map, the plan, open questions and the group discussion.\n\nTo get in, open ${origin}/trips/oregon-2027/ and enter this email address (${to}). We will email you a one-time sign-in link. There is no password.\n`,
+			}),
+		});
+		if (!r.ok) console.error("invite mail failed", r.status);
+		return r.ok;
+	} catch (err) {
+		console.error("invite mail error", String(err));
+		return false;
+	}
+}

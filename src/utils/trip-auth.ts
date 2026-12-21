@@ -56,6 +56,26 @@ async function watchUser(e: AuthEnv, email: string): Promise<Watch | null> {
 	}
 }
 
+/** Everyone already known to the site, for the organizer's invite picker: trip accounts plus
+ *  watch app users (read with SELECT only). Emails go only to the organizer. */
+export async function knownPeople(e: AuthEnv): Promise<{ email: string; name: string }[]> {
+	const byEmail = new Map<string, string>();
+	const trip = await e.DB.prepare("SELECT email, name FROM trip_users").all<{ email: string; name: string }>();
+	for (const r of trip.results) byEmail.set(r.email.toLowerCase(), r.name);
+	if (e.WATCH_DB) {
+		try {
+			const w = await e.WATCH_DB.prepare("SELECT email, display_name FROM users LIMIT 1000").all<{ email: string; display_name: string }>();
+			for (const r of w.results) {
+				const em = (r.email || "").toLowerCase();
+				if (em && !byEmail.has(em)) byEmail.set(em, r.display_name || "");
+			}
+		} catch {
+			// watch database unreachable: list trip accounts only
+		}
+	}
+	return [...byEmail].map(([email, name]) => ({ email, name: name.slice(0, 40) })).sort((a, b) => (a.name || a.email).localeCompare(b.name || b.email));
+}
+
 /** Who may sign in with this address, and what to call them. Null means not invited. */
 export async function allowed(e: AuthEnv, email: string): Promise<{ name: string; watchId: string | null } | null> {
 	const inv = await e.DB.prepare("SELECT name FROM trip_invites WHERE email = ?").bind(email).first<{ name: string }>();

@@ -7,8 +7,8 @@
 // who is an admin in the watch app (no separate passcode).
 import type { APIRoute } from "astro";
 import { env } from "cloudflare:workers";
-import { getUser, isOrganizer, sessionCookie, sha256hex, COOKIE, type AuthEnv } from "../../utils/trip-auth";
-import { mailOn, validEmail, newToken, maskEmail, notifyReply, notifyMentions, notifyQuestion, type MailEnv } from "../../utils/trip-mail";
+import { getUser, isOrganizer, knownPeople, sessionCookie, sha256hex, COOKIE, type AuthEnv } from "../../utils/trip-auth";
+import { mailOn, validEmail, newToken, maskEmail, notifyReply, notifyMentions, notifyQuestion, sendInvite, type MailEnv } from "../../utils/trip-mail";
 
 export const prerender = false;
 
@@ -236,14 +236,20 @@ export const POST: APIRoute = async ({ request, locals }) => {
 	if (!admin) return fail(403, "Organizer only.");
 
 	if (action === "invites") {
-		const rows = await e.DB.prepare("SELECT email, name, created_at FROM trip_invites ORDER BY created_at").all();
-		return json({ ok: true, invites: rows.results });
+		const rows = await e.DB.prepare("SELECT email, name, created_at FROM trip_invites ORDER BY created_at").all<{ email: string; name: string; created_at: number }>();
+		const invited = new Set(rows.results.map((r) => r.email));
+		// People already in the database (trip accounts and watch users) who are not invited yet, for the picker.
+		const people = (await knownPeople(e)).filter((p) => !invited.has(p.email) && validEmail(p.email));
+		return json({ ok: true, invites: rows.results, people, mail: mailOn(e) });
 	}
 	if (action === "invite_add") {
 		const em = clean(b.email, 254).toLowerCase();
 		if (!validEmail(em)) return fail(400, "That does not look like an email address.");
-		await e.DB.prepare("INSERT INTO trip_invites (email, name, invited_by, created_at) VALUES (?, ?, ?, ?) ON CONFLICT(email) DO UPDATE SET name = excluded.name").bind(em, clean(b.inviteName, 40), name, now).run();
-		return json({ ok: true });
+		const inviteName = clean(b.inviteName, 40);
+		// Adds the person to the trip database (the invite list). Their account row is made when they first sign in.
+		await e.DB.prepare("INSERT INTO trip_invites (email, name, invited_by, created_at) VALUES (?, ?, ?, ?) ON CONFLICT(email) DO UPDATE SET name = excluded.name").bind(em, inviteName, name, now).run();
+		const emailed = b.send !== false && mailOn(e) ? await sendInvite(e, siteOrigin, em, inviteName, name) : false;
+		return json({ ok: true, emailed });
 	}
 	if (action === "invite_remove") {
 		const em = clean(b.email, 254).toLowerCase();

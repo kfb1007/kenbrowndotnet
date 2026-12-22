@@ -1,0 +1,81 @@
+---
+const chain = [
+	['The Fed buys bonds by the trillion', 'Sellers now hold deposits where they used to hold bonds.'],
+	['Bond prices rise, so yields fall', 'A buyer that big bids up the price. New bonds and many loans then pay less.'],
+	['Money looks for a better return', 'Investors move into other assets. Families and companies can borrow for less.'],
+];
+const ends = [
+	['stocks', 'Stocks', 'Investors shift from bonds to shares, and lower yields make future profits worth more today. Bank of England staff estimated that £200 billion of purchases in 2009 and 2010 raised UK share prices by about 20%.'],
+	['homes', 'Real estate', 'Cheaper mortgages let buyers bid more. When few homes are for sale, the extra demand goes into the price. Economists still argue over how much of the 2020 to 2022 jump came from the Fed.'],
+	['consumer', 'Consumer prices', 'These rise when spending outruns what the economy can produce, so the effect is less direct. The same Bank of England work put the peak effect at 0.75 to 1.5 points of annual inflation.'],
+];
+---
+
+<div class="channels" data-channels>
+	<ol class="chain">
+		{chain.map(([title, text]) => <li><strong>{title}</strong><span>{text}</span></li>)}
+	</ol>
+	<ul class="ends">
+		{ends.map(([key, title, text]) => (
+			<li class={key}>
+				<svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M12 21V4M5 11l7-7 7 7" /></svg>
+				<strong>{title}</strong>
+				<span>{text}</span>
+			</li>
+		))}
+	</ul>
+</div>
+
+<style>
+	.channels { margin: 1.75rem 0; font-family: var(--font-sans); font-size: 1rem; line-height: 1.5; }
+	ol, ul { margin: 0; padding: 0; list-style: none; }
+	li { margin: 0; }
+	strong { display: block; font-family: var(--font-serif); font-size: 1.125rem; line-height: 1.3; }
+	span { display: block; margin-top: 0.25rem; }
+	.chain li { position: relative; padding: 0 0 1.5rem 2rem; }
+	.chain li::before { content: ''; position: absolute; left: 0; top: 0.3rem; width: 14px; height: 14px; border-radius: 50%; background: var(--color-ink); }
+	.chain li::after { content: ''; position: absolute; left: 6px; top: 1.45rem; bottom: -0.05rem; width: 2px; background: var(--color-ink); transform-origin: top; }
+	.ends { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.25rem; padding-top: 1.25rem; border-top: 2px solid var(--color-ink); }
+	svg { display: block; margin-bottom: 0.4rem; fill: none; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+	.stocks svg { stroke: #8a3324; }
+	.homes svg { stroke: #0077a3; }
+	.consumer svg { stroke: #a16207; }
+
+	@media (max-width: 640px) {
+		.ends { grid-template-columns: 1fr; }
+		.ends li { position: relative; padding-left: 2.25rem; }
+		.ends svg { position: absolute; left: 0; top: 0; }
+	}
+
+	/* `wait` holds the diagram dimmed until it scrolls into view; `go` runs it. */
+	@media (prefers-reduced-motion: no-preference) {
+		.wait li { opacity: 0.2; }
+		.wait .chain li::after { transform: scaleY(0); }
+		.go li { animation: lit 0.6s ease both; }
+		.go .chain li::after { animation: grow 0.7s ease both; }
+		.go .chain li:nth-child(1)::after { animation-delay: 0.6s; }
+		.go .chain li:nth-child(2) { animation-delay: 1.2s; }
+		.go .chain li:nth-child(2)::after { animation-delay: 1.8s; }
+		.go .chain li:nth-child(3) { animation-delay: 2.4s; }
+		.go .chain li:nth-child(3)::after { animation-delay: 3s; }
+		.go .ends li { animation-delay: 3.6s; }
+		.go .ends svg { animation: rise 0.8s 3.6s cubic-bezier(0.2, 0.8, 0.3, 1) both; }
+	}
+	@keyframes lit { from { opacity: 0.2; } }
+	@keyframes grow { from { transform: scaleY(0); } }
+	@keyframes rise { from { transform: translateY(14px); } }
+</style>
+
+<script>
+	const el = document.querySelector<HTMLElement>('[data-channels]')!;
+	el.classList.add('wait');
+	const seen = new IntersectionObserver(
+		([entry]) => {
+			if (!entry.isIntersecting) return;
+			seen.disconnect();
+			el.classList.replace('wait', 'go');
+		},
+		{ threshold: 0.3 },
+	);
+	seen.observe(el);
+</script>

@@ -75,7 +75,9 @@ is the URL slug and is permanent once published.
   `/stretch/`, so bump `CACHE` in `public/stretch/sw.js` when you change a file).
   `referenceUrl` is optional: leave it out when the post is the whole piece, as in
   `who-pays-for-local-projects.mdx`, whose calculators are Astro components in
-  `src/components/local-projects/`.
+  `src/components/local-projects/`. Its price chart reads `fed-prices.json` (monthly FRED
+  data; series ids are in `price-data.ts`). Don't swap in S&P 500 or Case-Shiller
+  data: S&P forbids republishing it.
 
 Write Markdown unescaped. Authoring is through Ken's Claude skills and
 Obsidian; there is no CMS.

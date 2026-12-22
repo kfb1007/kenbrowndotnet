@@ -10,10 +10,11 @@ tags:
   - inflation
 ---
 
-import BondPurchase from '../../components/local-projects/BondPurchase.astro';
 import Contents from '../../components/local-projects/Contents.astro';
 import CostCalculator from '../../components/local-projects/CostCalculator.astro';
 import InflationSlider from '../../components/local-projects/InflationSlider.astro';
+import MoneyFlow from '../../components/local-projects/MoneyFlow.astro';
+import PriceChart from '../../components/local-projects/PriceChart.astro';
 import Question from '../../components/local-projects/Question.astro';
 import SectionHead from '../../components/local-projects/SectionHead.astro';
 
@@ -59,7 +60,7 @@ States cannot create dollars. The United States has a central bank that can, but
 
 It can pay for a bond by adding dollars to a bank’s account at the Fed. Those electronic dollars are called **reserves**. Banks use them to settle payments with each other.
 
-<BondPurchase />
+<MoneyFlow />
 
 Suppose an investor sells an existing Treasury bond to the Fed through a dealer. The Fed creates the reserves when it pays. It doesn’t have to collect taxes or borrow those dollars first. The Treasury received its money earlier, when it issued the bond.
 
@@ -80,6 +81,18 @@ Think back to the recreation center. If contractors have idle crews, they can ta
 One expensive construction project is a local price increase. When spending across the economy persistently grows faster than the supply of goods and services, prices can rise broadly. That’s inflation. Supply disruptions can also drive prices up, even without a surge in spending.
 
 If investors hold onto their deposits or production keeps pace, the pressure on prices may be small. Raising interest rates can slow borrowing and spending, though the effect takes time.
+
+### What happens to stocks and home prices?
+
+A single $1 million purchase moves nothing you would notice. Between March 2020 and March 2022, the Fed’s total assets grew from about $4 trillion to almost $9 trillion. At that size, purchases can push up the price of things people own, often by more than the price of things they buy each week.
+
+Bank of England staff estimated that £200 billion of bond purchases in 2009 and 2010 raised UK share prices by about 20%. They put the peak effect on annual consumer inflation at 0.75 to 1.5 percentage points.
+
+The chart shows what prices did around that time. It can’t show how much the Fed caused. Pandemic aid, supply shortages, company profits and a lack of homes for sale all mattered too. Stocks fell in 2022 as the Fed raised interest rates and began shrinking its holdings, then reached new highs while those holdings were still shrinking.
+
+<PriceChart />
+
+Rising asset prices help people who already own stocks or a house. Someone still saving for a first home sees the price move further away.
 
 <SectionHead id="buying" label="Purchasing power" title="What does inflation cost a saver?" />
 
@@ -105,3 +118,8 @@ Now consider a levee protecting three states. A town paying the full cost would 
 - [Federal Reserve · Treasury borrowing and monetary policy](https://www.federalreserve.gov/faqs/how-does-the-federal-reserve-buying-and-selling-of-securities-relate-to-the-borrowing-decisions-of-the-federal-government.htm)
 - [Federal Reserve · How bond purchases create reserves and deposits](https://www.federalreserve.gov/econres/notes/feds-notes/understanding-bank-deposit-growth-during-the-covid-19-pandemic-20220603.html)
 - [Federal Reserve · How monetary policy affects inflation and employment](https://www.federalreserve.gov/faqs/money_12856.htm)
+- [Bank of England · The distributional effects of asset purchases](https://www.bankofengland.co.uk/-/media/boe/files/quarterly-bulletin/2012/the-distributional-effects-of-asset-purchases.pdf)
+- [Brookings · Quantitative easing and housing inflation post-COVID](https://www.brookings.edu/articles/quantitative-easing-and-housing-inflation-post-covid)
+- [Federal Reserve Bank of Dallas · Why house prices surged as the COVID-19 pandemic took hold](https://www.dallasfed.org/research/economics/2021/1228.aspx)
+- [Bank of England · Money creation in the modern economy](https://www.bankofengland.co.uk/-/media/boe/files/quarterly-bulletin/2014/money-creation-in-the-modern-economy.pdf)
+- [Federal Reserve · Reserve requirements](https://www.federalreserve.gov/monetarypolicy/reservereq.htm)

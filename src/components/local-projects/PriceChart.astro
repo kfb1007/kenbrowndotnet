@@ -1,0 +1,257 @@
+---
+import { change, fed, monthName, months, phase, series } from './price-data';
+
+// Two drawings of the same chart, so the text stays readable on a phone.
+const sizes = [
+	{ id: 'wide', w: 680, h: 300, h2: 96, left: 44, right: 122, years: 1 },
+	{ id: 'narrow', w: 340, h: 270, h2: 88, left: 40, right: 12, years: 2 },
+];
+const n = months.length;
+const last = n - 1;
+const [LO, HI] = [70, 192];
+const FED_MAX = 10;
+const ticks = [100, 125, 150, 175];
+
+const charts = sizes.map((s) => {
+	const top = 14;
+	const x = (i: number) => s.left + (i / last) * (s.w - s.left - s.right);
+	const y = (v: number) => top + (1 - (v - LO) / (HI - LO)) * (s.h - top);
+	const fedTop = s.h + 58;
+	const yf = (v: number) => fedTop + (1 - v / FED_MAX) * s.h2;
+	const base = yf(0);
+	const pt = (i: number, v: number) => `${x(i).toFixed(1)},${v.toFixed(1)}`;
+	return {
+		...s,
+		top,
+		x,
+		y,
+		yf,
+		fedTop,
+		base,
+		height: base + 28,
+		lines: series.map((l) => ({
+			...l,
+			d: 'M' + l.values.flatMap((v, i) => (v === null ? [] : [pt(i, y(v))])).join('L'),
+			end: y(l.values[last]!),
+		})),
+		fedLine: 'M' + fed.map((v, i) => pt(i, yf(v))).join('L'),
+		buy: [x(months.indexOf('2020-03')), x(months.indexOf('2022-03'))],
+		yearMarks: months.flatMap((m, i) => (m.endsWith('-01') && (Number(m.slice(0, 4)) - 2020) % s.years === 0 ? [{ x: x(i), label: m.slice(0, 4) }] : [])),
+	};
+});
+const tableRows = months.flatMap((m, i) => (i === last || ['01', '07'].includes(m.slice(5)) ? [i] : []));
+---
+
+<figure class="chart" data-price-chart>
+	<figcaption>
+		<strong>Stocks and homes rose much more than consumer prices</strong>
+		<span>Change since January 2020, United States</span>
+	</figcaption>
+
+	<div class="readout">
+		<p class="when"><b data-month>{monthName(months[last])}</b> <span data-phase>{phase(months[last])}</span></p>
+		<dl>
+			{series.map((s) => (
+				<div><dt><i class:list={['key', s.key]}></i>{s.name}</dt><dd data-value={s.key}>{change(s.values[last])}</dd></div>
+			))}
+			<div><dt><i class="key fed"></i>Fed assets</dt><dd data-value="fed">${fed[last].toFixed(1)}T</dd></div>
+		</dl>
+	</div>
+
+	{charts.map((c) => (
+		<svg class={c.id} viewBox={`0 0 ${c.w} ${c.height}`} aria-hidden="true" data-plot data-left={c.left} data-right={c.w - c.right} data-width={c.w}>
+			<defs><clipPath id={`played-${c.id}`}><rect x="0" y="0" width={c.w - c.right + 6} height={c.height} data-clip /></clipPath></defs>
+			<rect class="buying" x={c.buy[0]} y={c.top} width={c.buy[1] - c.buy[0]} height={c.base - c.top} />
+			<text class="note" x={(c.buy[0] + c.buy[1]) / 2} y={c.top + 14} text-anchor="middle">Fed buying</text>
+			{ticks.map((t) => (
+				<><line class:list={['grid', { zero: t === 100 }]} x1={c.left} x2={c.w - c.right} y1={c.y(t)} y2={c.y(t)} />
+				<text x={c.left - 6} y={c.y(t) + 4} text-anchor="end">{t === 100 ? '0%' : `+${t - 100}%`}</text></>
+			))}
+			<text class="title" x={c.left} y={c.fedTop - 12}>Fed total assets, trillions</text>
+			{[0, 5, 10].map((t) => (
+				<><line class:list={['grid', { zero: t === 0 }]} x1={c.left} x2={c.w - c.right} y1={c.yf(t)} y2={c.yf(t)} />
+				<text x={c.left - 6} y={c.yf(t) + 4} text-anchor="end">${t}T</text></>
+			))}
+			{c.yearMarks.map((m) => <text x={m.x} y={c.base + 20} text-anchor="middle">{m.label}</text>)}
+
+			<g class="rest">
+				{c.lines.map((l) => <path class={l.key} d={l.d} />)}
+				<path class="fed" d={c.fedLine} />
+			</g>
+			<g clip-path={`url(#played-${c.id})`}>
+				<path class="area" d={`${c.fedLine}L${c.x(last)},${c.base}L${c.x(0)},${c.base}Z`} />
+				{c.lines.map((l) => <path class={l.key} d={l.d} />)}
+				<path class="fed" d={c.fedLine} />
+			</g>
+			<line class="cursor" x1={c.x(last)} x2={c.x(last)} y1={c.top} y2={c.base} data-cursor />
+			{c.id === 'wide' && c.lines.map((l) => <text class="end" x={c.w - c.right + 10} y={l.end + 5}>{l.name}</text>)}
+		</svg>
+	))}
+
+	<div class="scrub" data-scrub hidden>
+		<button type="button" data-play>Play</button>
+		<label class="sr-only" for="price-month">Month shown</label>
+		<input id="price-month" type="range" min="0" max={last} value={last} aria-valuetext={monthName(months[last])} />
+	</div>
+
+	<details>
+		<summary>See the numbers</summary>
+		<div class="scroll">
+			<table>
+				<thead><tr><th scope="col">Month</th>{series.map((s) => <th scope="col">{s.name}</th>)}<th scope="col">Fed assets</th></tr></thead>
+				<tbody>
+					{tableRows.map((i) => (
+						<tr><th scope="row">{monthName(months[i])}</th>{series.map((s) => <td>{change(s.values[i])}</td>)}<td>${fed[i].toFixed(1)}T</td></tr>
+					))}
+				</tbody>
+			</table>
+		</div>
+	</details>
+	<p class="source">
+		Data: <a href="https://fred.stlouisfed.org/series/SPASTT01USM661N">OECD share prices</a>, <a href="https://fred.stlouisfed.org/series/HPIPONM226S">FHFA home prices</a>, <a href="https://fred.stlouisfed.org/series/CPIAUCSL">BLS consumer price index</a> and <a href="https://fred.stlouisfed.org/series/WALCL">Fed total assets</a>, all from FRED. The government did not publish an October 2025 consumer price index.
+	</p>
+</figure>
+
+<style>
+	.chart { --stocks: #8a3324; --homes: #0077a3; --consumer: #a16207; margin: 2rem 0; font-family: var(--font-sans); font-size: 1rem; }
+	figcaption strong { display: block; font-family: var(--font-serif); font-size: 1.25rem; line-height: 1.3; }
+	figcaption span { color: var(--color-soft); }
+	.readout { margin: 1rem 0 0.75rem; padding: 0.75rem 1rem; border: 1px solid var(--color-line); border-radius: var(--radius-md); background: var(--color-wash); }
+	.when { margin: 0 0 0.5rem; }
+	.when span { color: var(--color-soft); }
+	.when span::before { content: '· '; }
+	dl { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.5rem 1rem; margin: 0; }
+	dt { display: flex; align-items: center; gap: 0.4rem; font-size: 0.9375rem; color: var(--color-soft); }
+	dd { margin: 0; font-size: 1.375rem; font-weight: 600; line-height: 1.3; }
+	.key { flex: none; width: 14px; height: 3px; border-radius: 2px; }
+	.key.stocks { background: var(--stocks); }
+	.key.homes { background: var(--homes); }
+	.key.consumer { background: var(--consumer); }
+	.key.fed { background: var(--color-ink); }
+
+	svg { display: block; width: 100%; height: auto; touch-action: pan-y; cursor: crosshair; }
+	svg.narrow { display: none; }
+	text { font-size: 13px; fill: var(--color-soft); }
+	text.title, text.end { fill: var(--color-ink); font-weight: 600; }
+	text.end { font-size: 14px; }
+	.grid { stroke: var(--color-line); stroke-width: 1; }
+	.grid.zero { stroke: var(--color-soft); }
+	.buying { fill: var(--color-wash); }
+	path { fill: none; stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+	path.stocks { stroke: var(--stocks); }
+	path.homes { stroke: var(--homes); }
+	path.consumer { stroke: var(--consumer); }
+	path.fed { stroke: var(--color-ink); }
+	path.area { fill: var(--color-ink); fill-opacity: 0.1; stroke: none; }
+	.rest { opacity: 0.22; }
+	.cursor { stroke: var(--color-ink); stroke-width: 1; }
+
+	.scrub { display: flex; align-items: center; gap: 1rem; margin-top: 0.5rem; }
+	.scrub[hidden] { display: none; }
+	.scrub button { min-width: 5.5rem; min-height: 44px; border-radius: var(--radius-md); background: var(--color-accent); color: var(--color-paper); font-weight: 600; cursor: pointer; }
+	.scrub button:hover { background: var(--color-accent-dark); }
+	.scrub input { flex: 1; min-width: 0; height: 44px; accent-color: var(--color-accent); cursor: pointer; }
+
+	details { margin-top: 0.75rem; }
+	summary { padding-block: 0.6rem; font-weight: 600; cursor: pointer; }
+	.scroll { overflow-x: auto; }
+	table { margin: 0.5rem 0 1rem; font-variant-numeric: tabular-nums; }
+	.source { margin: 0.5rem 0 0; font-size: 0.9375rem; color: var(--color-soft); }
+
+	@media (max-width: 640px) {
+		svg.wide { display: none; }
+		svg.narrow { display: block; }
+		dl { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+		.when span { display: block; }
+		.when span::before { content: none; }
+	}
+</style>
+
+<script>
+	import { change, fed, monthName, months, phase, series } from './price-data';
+
+	const root = document.querySelector<HTMLElement>('[data-price-chart]')!;
+	const $ = <T extends Element>(s: string) => root.querySelector<T>(s)!;
+	const slider = $<HTMLInputElement>('#price-month');
+	const play = $<HTMLButtonElement>('[data-play]');
+	const plots = [...root.querySelectorAll<SVGSVGElement>('[data-plot]')];
+	const still = matchMedia('(prefers-reduced-motion: reduce)');
+	const last = months.length - 1;
+	const RUN = 14000; // ms from the first month to the last
+	let frame = 0;
+
+	function show(at: number) {
+		const i = Math.round(at);
+		slider.value = String(i);
+		slider.ariaValueText = `${monthName(months[i])}. ${series.map((s) => `${s.name} ${change(s.values[i])}`).join(', ')}, Fed assets $${fed[i].toFixed(1)} trillion`;
+		$('[data-month]').textContent = monthName(months[i]);
+		$('[data-phase]').textContent = phase(months[i]);
+		for (const s of series) $(`[data-value="${s.key}"]`).textContent = change(s.values[i]);
+		$('[data-value="fed"]').textContent = `$${fed[i].toFixed(1)}T`;
+		for (const svg of plots) {
+			const left = Number(svg.dataset.left);
+			const x = left + (at / last) * (Number(svg.dataset.right) - left);
+			svg.querySelector('[data-clip]')!.setAttribute('width', String(at >= last ? x + 6 : x));
+			const cursor = svg.querySelector('[data-cursor]')!;
+			cursor.setAttribute('x1', String(x));
+			cursor.setAttribute('x2', String(x));
+		}
+	}
+
+	function stop() {
+		cancelAnimationFrame(frame);
+		frame = 0;
+		play.textContent = Number(slider.value) === last ? 'Replay' : 'Play';
+	}
+	function start() {
+		const from = Number(slider.value) === last ? 0 : Number(slider.value);
+		const t0 = performance.now();
+		play.textContent = 'Pause';
+		const tick = (t: number) => {
+			const at = Math.min(last, from + (Math.max(0, t - t0) / RUN) * last);
+			show(at);
+			if (at < last) frame = requestAnimationFrame(tick);
+			else stop();
+		};
+		frame = requestAnimationFrame(tick);
+	}
+
+	$<HTMLElement>('[data-scrub]').hidden = false;
+	show(last);
+	stop();
+
+	const seen = new IntersectionObserver(
+		([entry]) => {
+			if (!entry.isIntersecting) return;
+			seen.disconnect();
+			if (!still.matches) start();
+		},
+		{ threshold: 0.6 },
+	);
+	seen.observe(root.querySelector('.readout')!);
+
+	const take = (at: number) => {
+		seen.disconnect();
+		show(at);
+		stop();
+	};
+	slider.addEventListener('input', () => take(Number(slider.value)));
+	play.addEventListener('click', () => {
+		seen.disconnect();
+		if (frame) stop();
+		else start();
+	});
+	for (const svg of plots) {
+		const point = (e: PointerEvent) => {
+			// Leave the opening run alone when a mouse only drifts across it.
+			if (frame && e.type === 'pointermove') return;
+			const r = svg.getBoundingClientRect();
+			const x = ((e.clientX - r.left) / r.width) * Number(svg.dataset.width);
+			const left = Number(svg.dataset.left);
+			const at = ((x - left) / (Number(svg.dataset.right) - left)) * last;
+			take(Math.round(Math.min(last, Math.max(0, at))));
+		};
+		svg.addEventListener('pointermove', point);
+		svg.addEventListener('pointerdown', point);
+	}
+</script>

@@ -17,8 +17,8 @@ const { Content } = await render(reference);
 ---
 
 <Post {...reference.data} collection="references">
-	<Fragment slot="meta">
-		<dl class="detail-block">
+	{reference.data.referenceUrl && (
+		<dl slot="meta" class="detail-block">
 			<dt>Link</dt>
 			<dd>
 				<a href={reference.data.referenceUrl}>
@@ -32,8 +32,9 @@ const { Content } = await render(reference);
 				</>
 			)}
 		</dl>
-	</Fragment>
+	)}
 	<Content />
+	{reference.data.referenceUrl && (
 	<div slot="after" class="mt-14 border-t border-line pt-10 text-center">
 		<a
 			href={reference.data.referenceUrl}
@@ -42,4 +43,5 @@ const { Content } = await render(reference);
 			{reference.data.linkLabel ?? 'Open it'} <span aria-hidden="true">→</span>
 		</a>
 	</div>
+	)}
 </Post>

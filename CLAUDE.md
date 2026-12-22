@@ -73,6 +73,9 @@ is the URL slug and is permanent once published.
   static HTML in `public/flashcards/flourishing/` and `public/stretch/` (moved
   from stretch.kenbrown.net in Dec 2026; its service worker is scoped to
   `/stretch/`, so bump `CACHE` in `public/stretch/sw.js` when you change a file).
+  `referenceUrl` is optional: leave it out when the post is the whole piece, as in
+  `who-pays-for-local-projects.mdx`, whose calculators are Astro components in
+  `src/components/local-projects/`.
 
 Write Markdown unescaped. Authoring is through Ken's Claude skills and
 Obsidian; there is no CMS.

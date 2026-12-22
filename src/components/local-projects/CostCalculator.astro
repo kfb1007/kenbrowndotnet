@@ -1,0 +1,63 @@
+---
+// The values in the markup are the defaults, so the example reads correctly
+// before (or without) the script.
+---
+
+<div class="calc" data-cost-calculator>
+	<div class="row"><label for="price">Project cost</label><output for="price" id="amount">$10 million</output></div>
+	<input id="price" type="range" min="1" max="50" value="10" aria-valuetext="$10 million" />
+	<div class="row"><label for="share">Federal share</label><output for="share" id="percent">80%</output></div>
+	<input id="share" type="range" min="0" max="100" step="5" value="80" aria-valuetext="80%" />
+
+	<div class="results" aria-live="polite">
+		<div><span>Local portion per town resident</span><output for="price share" id="local">$100.00</output></div>
+		<div><span>Federal portion per U.S. resident</span><output for="price share" id="nation">2.35¢</output></div>
+	</div>
+	<p id="total">Combined share per town resident ≈ $100.02</p>
+	<p class="note">Equal shares illustrate the incentive. Actual taxes vary by household. This example excludes interest and operating expenses.</p>
+	<button type="button" id="reset">Reset example</button>
+</div>
+
+<style>
+	.calc { --tint: #eba692; margin: 1.75rem 0; padding: clamp(1.25rem, 4vw, 2rem); border-radius: var(--radius-lg); background: var(--color-ink); color: var(--color-paper); font-family: var(--font-sans); font-size: 1rem; }
+	.row { display: flex; justify-content: space-between; gap: 1rem; font-weight: 600; }
+	.row output { color: var(--tint); font-variant-numeric: tabular-nums; }
+	input { display: block; width: 100%; height: 44px; margin: 0 0 0.75rem; accent-color: var(--tint); cursor: pointer; }
+	.results { display: grid; grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr)); gap: 1rem 2rem; margin: 0.5rem 0 1.25rem; padding-top: 1.25rem; border-top: 1px solid rgb(247 244 238 / 0.3); }
+	.results span, .results output { display: block; }
+	.results output { font-family: var(--font-serif); font-size: 2.25rem; font-weight: 600; line-height: 1.2; font-variant-numeric: tabular-nums; }
+	.calc p { margin: 0 0 1rem; }
+	.note { font-size: 0.9375rem; opacity: 0.85; }
+	button { min-height: 44px; padding: 0 1.1rem; border: 1px solid rgb(247 244 238 / 0.6); border-radius: var(--radius-md); font-weight: 600; cursor: pointer; }
+	button:hover { background: var(--color-paper); color: var(--color-ink); }
+	.calc :focus-visible { outline-color: var(--color-paper); }
+</style>
+
+<script>
+	const get = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
+	const price = get<HTMLInputElement>('price');
+	const share = get<HTMLInputElement>('share');
+	const TOWN = 20_000;
+	const NATION = 340e6;
+
+	function update() {
+		const cost = Number(price.value) * 1e6;
+		const federal = (cost * Number(share.value)) / 100;
+		const local = (cost - federal) / TOWN;
+		const nation = federal / NATION;
+		get('amount').textContent = price.ariaValueText = `$${price.value} million`;
+		get('percent').textContent = share.ariaValueText = `${share.value}%`;
+		get('local').textContent = `$${local.toFixed(2)}`;
+		get('nation').textContent = `${(100 * nation).toFixed(2)}¢`;
+		get('total').textContent = `Combined share per town resident ≈ $${(local + nation).toFixed(2)}`;
+	}
+
+	price.addEventListener('input', update);
+	share.addEventListener('input', update);
+	get('reset').addEventListener('click', () => {
+		price.value = '10';
+		share.value = '80';
+		update();
+	});
+	update();
+</script>

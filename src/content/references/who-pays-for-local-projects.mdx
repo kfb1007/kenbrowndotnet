@@ -1,0 +1,107 @@
+---
+title: Who pays for local projects?
+description: "Imagine your town wants a $10 million recreation center. Would you vote for it if your town had to pay the entire bill?"
+pubDate: 2026-12-22T15:00:00.000-05:00
+heroImage: /images/who-pays-for-local-projects.webp
+category: Fiscal federalism
+tags:
+  - economics
+  - federal-spending
+  - inflation
+---
+
+import BondPurchase from '../../components/local-projects/BondPurchase.astro';
+import Contents from '../../components/local-projects/Contents.astro';
+import CostCalculator from '../../components/local-projects/CostCalculator.astro';
+import InflationSlider from '../../components/local-projects/InflationSlider.astro';
+import Question from '../../components/local-projects/Question.astro';
+import SectionHead from '../../components/local-projects/SectionHead.astro';
+
+<Contents />
+
+<SectionHead id="debate" label="Congressional earmarks" title="Why put a town project in a federal bill?" />
+
+An earmark lets a member of Congress direct funds to a particular project or recipient. OpenTheBooks reported roughly 11,000 Senate requests worth over $42 billion in October 2026. Those figures describe requests. They tell us neither how much Congress approved nor how much it added to the deficit.
+
+<Question q="Why not vote on each project separately?" open>
+
+A separate bill would give voters a clearer record. At ten minutes per request, 11,000 votes would take over 1,800 hours in one chamber. Bundling also makes it easier to trade support across districts, a practice called logrolling. A standalone bill could still qualify as an earmark.
+
+</Question>
+
+<Question q="What gives Congress the authority?">
+
+Madison tied federal spending to the Constitution’s enumerated powers. Hamilton read the general welfare clause more broadly. In United States v. Butler (1936), the Supreme Court adopted the broader reading. That leaves voters to judge whether a particular project serves a national purpose.
+
+</Question>
+
+<Question q="Would banning earmarks solve the problem?">
+
+Federal agencies could still award local grants. Changing who selects the project leaves a deeper question open. Which taxpayers should cover the cost?
+
+</Question>
+
+<SectionHead id="cost" label="Cost calculator" title="Split the bill" />
+
+Spread the cost across 20,000 town residents and an illustrative national population of 340 million. The town’s residents belong to both groups.
+
+<CostCalculator />
+
+<SectionHead id="debt" label="Deficits and money" title="Where does Washington get the money?" />
+
+When a town borrows to build a recreation center, future local budgets must cover the debt payments. Most states face balanced budget rules for operating expenses, though they can generally borrow for capital projects.
+
+Congress can run persistent deficits. If it adds a grant without raising revenue or cutting other spending, Treasury generally borrows more by selling securities. If the earmark fits inside a fixed budget, another project may lose funding instead.
+
+States cannot create dollars. The United States has a central bank that can, but Congress cannot direct it to pay for a particular grant.
+
+<SectionHead id="fed" label="The Federal Reserve" title="How does the Fed create money?" />
+
+It can pay for a bond by adding dollars to a bank’s account at the Fed. Those electronic dollars are called **reserves**. Banks use them to settle payments with each other.
+
+<BondPurchase />
+
+Suppose an investor sells an existing Treasury bond to the Fed through a dealer. The Fed creates the reserves when it pays. It doesn’t have to collect taxes or borrow those dollars first. The Treasury received its money earlier, when it issued the bond.
+
+The investor can now spend the deposit, but has given up a bond of equal value. The reserves and deposit sit in different accounts. Counting both as cash the investor can spend would double the amount.
+
+<Question q="What if the bank sells its own bond?">
+
+The bank trades a security for reserves. No customer gets a new deposit in that transaction. This is one reason that growth in reserves can differ sharply from growth in the money available to households and businesses.
+
+</Question>
+
+### When does new money lead to inflation?
+
+Large purchases of bonds, often called quantitative easing, can push bond prices up and longer term yields down. Cheaper financing can encourage families to buy homes and companies to expand. The Fed also influences borrowing costs by changing its target for short term interest rates.
+
+Think back to the recreation center. If contractors have idle crews, they can take on more work. If every crew is booked, the town may have to outbid other buyers for labor and materials.
+
+One expensive construction project is a local price increase. When spending across the economy persistently grows faster than the supply of goods and services, prices can rise broadly. That’s inflation. Supply disruptions can also drive prices up, even without a surge in spending.
+
+If investors hold onto their deposits or production keeps pace, the pressure on prices may be small. Raising interest rates can slow borrowing and spending, though the effect takes time.
+
+<SectionHead id="buying" label="Purchasing power" title="What does inflation cost a saver?" />
+
+Imagine keeping $10,000 in cash for five years without earning interest. Choose a constant annual inflation rate to see what that cash could buy in today’s dollars.
+
+<InflationSlider />
+
+This example divides $10,000 by five years of compounded price growth. It illustrates the effect of inflation without assuming any particular link between Fed purchases and the inflation rate.
+
+<SectionHead label="Subsidiarity" title="Who should decide?" />
+
+Start with the smallest community capable of doing the job. When residents weigh a recreation center against road repairs or a tax increase, they can judge what the center is worth to them.
+
+Now consider a levee protecting three states. A town paying the full cost would have little incentive to account for benefits downstream. Shared funding can make sense there. National support can also help a community recover from a disaster that overwhelms its tax base.
+
+**Before approving a grant, ask who benefits, what the community can afford, and what Congress would give up or borrow to pay for it.**
+
+<SectionHead id="sources" label="Sources" title="Sources and further reading" />
+
+- [OpenTheBooks · Senate earmark requests, October 2026](https://openthebooks.substack.com/p/senate-earmark-requests-triple-house)
+- [Cornell Legal Information Institute · Spending power](https://www.law.cornell.edu/wex/spending_power)
+- [National Conference of State Legislatures · State budgeting practices](https://documents.ncsl.org/wwwncsl/Fiscal/NCSL_A_Guide_to_Better_State_Budgeting_Practices_Oct_2016.pdf#page=18)
+- [Federal Reserve · Treasury borrowing and monetary policy](https://www.federalreserve.gov/faqs/how-does-the-federal-reserve-buying-and-selling-of-securities-relate-to-the-borrowing-decisions-of-the-federal-government.htm)
+- [Federal Reserve · How bond purchases create reserves and deposits](https://www.federalreserve.gov/econres/notes/feds-notes/understanding-bank-deposit-growth-during-the-covid-19-pandemic-20220603.html)
+- [Federal Reserve · How monetary policy affects inflation and employment](https://www.federalreserve.gov/faqs/money_12856.htm)

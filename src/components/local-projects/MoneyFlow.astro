@@ -1,0 +1,209 @@
+---
+// How the Fed creates money, as one animated scene with a moving camera.
+// The markup is the whole scene at rest plus every step's text, so it reads
+// without the script. money-flow.ts moves the coins, the gauges and the camera.
+import { steps } from './money-steps';
+
+const columns = (x: number, y: number, n: number, gap: number, h: number) =>
+	Array.from({ length: n }, (_, i) => `M${x + i * gap} ${y}h7v${h}h-7z`).join('');
+---
+
+<section class="money" aria-labelledby="money-flow-title" data-money>
+	<p class="meta-label" id="money-flow-title">How new dollars move <span>(not to scale)</span></p>
+	<div class="layout">
+		<div class="stage" data-stage>
+			<svg viewBox="0 0 480 880" role="img" aria-label="Diagram: the Treasury sells bonds to banks and dealers, the Fed buys them with new reserves, bank lending expands the money supply, and the money reaches asset prices first and consumer prices later." data-svg>
+				<defs>
+					<pattern id="mf-hatch" width="4" height="4" patternUnits="userSpaceOnUse"><path d="M0 1H4" stroke="#f7f4ee" stroke-width=".8" /></pattern>
+					<clipPath id="mf-tank"><rect x="92" y="412" width="296" height="104" rx="10" /></clipPath>
+				</defs>
+
+				<!-- Channels -->
+				<g class="channels">
+					<g data-part="issue"><path class="pipe" id="mf-issue" d="M112 148C112 230 150 262 206 292" /><text x="62" y="222">bonds</text></g>
+					<g data-part="sell"><path class="pipe" id="mf-sell" d="M226 262C222 190 250 120 316 108" /><text x="196" y="160">bonds</text></g>
+					<g data-part="create"><path class="pipe" id="mf-create" d="M372 148C372 240 330 286 280 300" /><text x="366" y="246">reserves</text></g>
+					<g data-part="lend"><path class="pipe" id="mf-lend" d="M240 352C240 378 240 400 240 440" /><text x="256" y="394">loans become deposits</text></g>
+					<g data-part="toAssets"><path class="pipe wide" id="mf-toAssets" d="M170 516C170 548 122 548 122 584" /><text x="30" y="556">first</text></g>
+					<g data-part="toGoods"><path class="pipe thin" id="mf-toGoods" d="M318 516C318 548 366 548 366 584" /><text x="378" y="556">later</text></g>
+					<g data-part="loses"><path class="pipe thin" d="M122 726C122 752 160 756 178 770M366 726C366 752 320 756 302 770" /></g>
+					<g data-part="undo"><path class="pipe dash" d="M330 806C440 806 462 760 462 640V190C462 140 446 112 424 106" /><text x="452" y="470" text-anchor="end">QT</text></g>
+				</g>
+
+				<!-- Treasury -->
+				<g data-part="treasury">
+					<text class="name" x="112" y="36" text-anchor="middle">U.S. Treasury</text>
+					<path class="fill" d="M60 78L112 50L164 78z" /><path class="hatch" d="M60 78L112 50L164 78z" />
+					<path class="ink" d={`M58 80h108v7H58z${columns(66, 90, 7, 15, 40)}M56 133h112v6H56zM50 141h124v7H50z`} />
+				</g>
+
+				<!-- Federal Reserve -->
+				<g data-part="fed">
+					<text class="name" x="370" y="36" text-anchor="middle">Federal Reserve</text>
+					<path class="red" d="M352 50h36v14h-36zM318 66h104v18H318z" /><path class="hatch" d="M318 66h104v18H318z" />
+					<path class="ink" d={`M312 84h116v6H312z${columns(320, 93, 7, 15.5, 38)}M310 133h120v6H310zM304 141h132v7H304z`} />
+				</g>
+				<g data-part="ledger" class="ledger">
+					<rect x="148" y="184" width="196" height="42" rx="6" />
+					<text x="159" y="211" data-typed>+ $1,000,000,000</text>
+				</g>
+
+				<!-- Banks -->
+				<g data-part="bank">
+					<text class="name" x="188" y="318" text-anchor="end">Banks and</text>
+					<text class="name" x="188" y="340" text-anchor="end">dealers</text>
+					<path class="ink" d={`M202 286L240 266L278 286zM202 289h76v6h-76z${columns(208, 298, 2, 13, 42)}${columns(252, 298, 2, 13, 42)}M233 308h14v32h-14zM198 343h84v8h-84z`} />
+				</g>
+
+				<!-- Money supply -->
+				<g data-part="pool">
+					<rect class="tank" x="92" y="412" width="296" height="104" rx="10" />
+					<g clip-path="url(#mf-tank)"><path class="liquid" data-liquid d="M92 462H388V516H92z" /></g>
+					<rect class="tank line" x="92" y="412" width="296" height="104" rx="10" />
+					<rect class="plate" x="144" y="474" width="192" height="30" rx="5" />
+					<text class="name" x="240" y="496" text-anchor="middle">Money supply (M2)</text>
+				</g>
+
+				<!-- Assets: these swell -->
+				<g data-part="assets">
+					<g data-swell="house" data-at="78 672"><path class="blue" d="M48 658L78 630L108 658zM56 660h44v34H56z" /><path class="cut" d="M72 674h12v20H72zM60 665h9v8h-9zM87 665h9v8h-9z" /></g>
+					<g data-swell="stock" data-at="152 650"><path class="ink" d="M126 668h11v26h-11zM141 654h11v40h-11zM156 640h11v54h-11zM171 624h11v70h-11z" /><path class="trend" d="M124 652L146 640L161 626L184 606" /></g>
+					<g data-swell="coin" data-at="112 618"><circle class="gold" cx="112" cy="616" r="16" /><path class="coin-mark" d="M107 608v16M107 608h6a4 4 0 0 1 0 8h-6h7a4 4 0 0 1 0 8h-7M110 605v3M110 624v3" /></g>
+					<text class="name" x="116" y="720" text-anchor="middle">Asset prices</text>
+				</g>
+
+				<!-- Consumer goods: these swell later -->
+				<g data-part="goods">
+					<g data-swell="cart" data-at="366 654">
+						<path class="gold" d="M344 616h18v28h-18z" /><path class="red" d="M366 626a12 9 0 0 1 24 0v18h-24z" />
+						<path class="trend" d="M322 624h12l9 46h50l8-32h-62" /><path class="ink" d="M350 676a6 6 0 1 0 .1 0zM386 676a6 6 0 1 0 .1 0z" />
+					</g>
+					<text class="name" x="366" y="720" text-anchor="middle">Consumer prices</text>
+				</g>
+
+				<!-- The dollar you hold: this shrinks inside its old outline -->
+				<g data-part="dollar">
+					<rect class="ghost" x="162" y="768" width="156" height="68" rx="6" />
+					<g data-bill>
+						<rect class="ink" x="162" y="768" width="156" height="68" rx="6" /><rect class="bill-line" x="169" y="775" width="142" height="54" rx="3" />
+						<circle class="bill-line" cx="240" cy="802" r="20" /><text class="bill" x="240" y="812" text-anchor="middle">$</text>
+						<text class="bill small" x="182" y="793" text-anchor="middle">1</text><text class="bill small" x="298" y="822" text-anchor="middle">1</text>
+					</g>
+					<text class="name" x="240" y="864" text-anchor="middle">What your dollar buys</text>
+				</g>
+
+				<g data-coins></g>
+			</svg>
+		</div>
+
+		<div class="side">
+			<ol data-steps>
+				{steps.map((s, i) => (
+					<li class="on">
+						<button type="button" data-step={i}><span>{i + 1}</span>{s.title}</button>
+						<p>{s.text}</p>
+					</li>
+				))}
+			</ol>
+			<div class="controls" data-controls hidden>
+				<button type="button" class="play" data-play>Play</button>
+				<button type="button" data-back>Back</button>
+				<button type="button" data-next>Next</button>
+			</div>
+		</div>
+	</div>
+
+	<fieldset class="lever" data-lever hidden>
+		<legend>Now you run the Fed</legend>
+		<div>
+			<label><input type="radio" name="fed-lever" value="1" /><span>Buy bonds</span></label>
+			<label><input type="radio" name="fed-lever" value="0" /><span>Hold</span></label>
+			<label><input type="radio" name="fed-lever" value="-1" /><span>Shrink (QT)</span></label>
+		</div>
+		<p aria-live="polite" data-lever-note>Pick one and watch the whole system respond.</p>
+	</fieldset>
+</section>
+
+<style>
+	.money { margin: 1.75rem 0; padding: clamp(0.9rem, 3vw, 1.5rem); border: 1px solid var(--color-line); border-radius: var(--radius-lg); background: var(--color-wash); font-family: var(--font-sans); }
+	.money > p { margin: 0 0 0.9rem; color: var(--color-soft); }
+	.layout { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: 1.25rem; }
+	.stage { position: relative; overflow: hidden; border: 1px solid var(--color-line); border-radius: var(--radius-md); background: var(--color-paper); }
+	svg { display: block; width: 100%; height: auto; }
+	.js svg { height: 640px; }
+	.money > p span { letter-spacing: 0; text-transform: none; }
+
+	text { font-family: var(--font-sans); font-size: 17px; fill: var(--color-soft); }
+	text.name { font-size: 19px; font-weight: 600; fill: var(--color-ink); }
+	.fill, .ink { fill: var(--color-ink); }
+	.red { fill: var(--color-accent); }
+	.blue { fill: #0077a3; }
+	.gold { fill: #a16207; }
+	.hatch { fill: url(#mf-hatch); }
+	.cut { fill: var(--color-paper); }
+	.trend, .coin-mark { fill: none; stroke: var(--color-ink); stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; }
+	.coin-mark { stroke: var(--color-paper); stroke-width: 2; }
+	.pipe { fill: none; stroke: var(--color-line); stroke-width: 16; stroke-linecap: round; }
+	.pipe.wide { stroke-width: 30; }
+	.pipe.thin { stroke-width: 10; }
+	.pipe.dash { stroke: var(--color-soft); stroke-width: 2; stroke-dasharray: 7 7; }
+	.tank { fill: var(--color-wash); }
+	.tank.line { fill: none; stroke: var(--color-ink); stroke-width: 3; }
+	.liquid { fill: var(--color-accent); fill-opacity: 0.85; }
+	.plate { fill: var(--color-paper); }
+	.ghost { fill: none; stroke: var(--color-soft); stroke-width: 1.5; stroke-dasharray: 5 5; }
+	.bill-line { fill: none; stroke: var(--color-paper); stroke-width: 1.5; }
+	text.bill { font-family: var(--font-serif); font-size: 28px; font-weight: 700; fill: var(--color-paper); }
+	text.bill.small { font-size: 15px; }
+	.ledger rect { fill: var(--color-ink); }
+	.ledger text { font-family: var(--font-mono); font-size: 18px; fill: var(--color-paper); }
+	[data-part] { transition: opacity 0.6s; }
+	.js .ledger { opacity: 0; }
+	.js [data-part].dim { opacity: 0.22; }
+	.js .ledger.lit { opacity: 1; }
+
+	/* Made by the script. */
+	svg :global(.coin) { fill: var(--color-accent); stroke: var(--color-paper); stroke-width: 1.5; }
+	svg :global(.bond) { fill: var(--color-paper); stroke: var(--color-ink); stroke-width: 2; }
+
+	ol { margin: 0; padding: 0; list-style: none; }
+	li { margin: 0; border-top: 1px solid var(--color-line); }
+	li button { display: flex; gap: 0.6rem; width: 100%; padding: 0.55rem 0; font-weight: 600; text-align: left; line-height: 1.3; cursor: pointer; }
+	li button span { flex: none; width: 1.1rem; color: var(--color-soft); font-variant-numeric: tabular-nums; }
+	li button:hover, .js li.on button { color: var(--color-accent); }
+	li p { margin: 0 0 0.8rem 1.7rem; font-size: 1rem; line-height: 1.5; }
+	.js li:not(.on) p { display: none; }
+	.side { display: flex; flex-direction: column; font-size: 1rem; }
+	.controls { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: auto; padding-top: 0.75rem; border-top: 1px solid var(--color-line); }
+	.controls[hidden], .lever[hidden] { display: none; }
+	.controls button { min-height: 44px; padding: 0 0.8rem; border: 1px solid var(--color-soft); border-radius: var(--radius-md); font-weight: 600; cursor: pointer; }
+	.controls .play { min-width: 5rem; border-color: var(--color-accent); background: var(--color-accent); color: var(--color-paper); }
+	.controls .play:hover { background: var(--color-accent-dark); }
+	.controls button:disabled { opacity: 0.45; cursor: default; }
+
+	.lever { margin: 1.25rem 0 0; padding: 1rem 0 0; border: 0; border-top: 1px solid var(--color-line); font-size: 1rem; }
+	.lever legend { float: left; width: 100%; margin-bottom: 0.6rem; font-family: var(--font-serif); font-size: 1.1875rem; font-weight: 600; }
+	.lever div { clear: both; display: grid; grid-template-columns: repeat(3, 1fr); overflow: hidden; border: 1px solid var(--color-soft); border-radius: var(--radius-md); }
+	.lever label { position: relative; cursor: pointer; }
+	.lever label + label { border-left: 1px solid var(--color-soft); }
+	.lever input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+	.lever span { display: flex; align-items: center; justify-content: center; min-height: 48px; padding: 0.25rem; font-weight: 600; text-align: center; line-height: 1.2; }
+	.lever input:checked + span { background: var(--color-ink); color: var(--color-paper); }
+	.lever input:focus-visible + span { outline: 3px solid var(--color-accent); outline-offset: -3px; }
+	.lever p { min-height: 3em; margin: 0.6rem 0 0; }
+
+	@media (max-width: 640px) {
+		.layout { grid-template-columns: 1fr; gap: 0.75rem; }
+		.js svg { height: 520px; }
+		.js ol { display: grid; }
+		.js li { grid-area: 1 / 1; border: 0; }
+		.js li:not(.on) { visibility: hidden; }
+		.js li:not(.on) p { display: block; }
+		.js li button { pointer-events: none; font-family: var(--font-serif); font-size: 1.1875rem; }
+		.js li p { margin-left: 0; }
+	}
+</style>
+
+<script>
+	import './money-flow';
+</script>

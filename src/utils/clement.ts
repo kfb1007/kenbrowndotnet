@@ -112,8 +112,9 @@ async function serve(e: ClementEnv, req: Request, name: string): Promise<Respons
 	if (name === "") {
 		// The card has one inline script. Allow exactly that script, by hash.
 		const hashes: string[] = [];
-		for (const m of new TextDecoder().decode(body).matchAll(/<script>([\s\S]*?)<\/script>/g)) {
-			const d = new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(m[1])));
+		for (const part of new TextDecoder().decode(body).split("<script>").slice(1)) {
+			const script = part.slice(0, part.indexOf("</script>"));
+			const d = new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(script)));
 			hashes.push(`'sha256-${btoa(String.fromCharCode(...d))}'`);
 		}
 		h.set("content-security-policy", `default-src 'none'; script-src ${hashes.join(" ") || "'none'"}; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src data:; media-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'`);

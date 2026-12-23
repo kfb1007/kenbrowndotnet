@@ -12,7 +12,9 @@
 		"run_worker_first": [
 			"/api/*",
 			"/trips/oregon-2027",
-			"/trips/oregon-2027/*"
+			"/trips/oregon-2027/*",
+			"/clement-street",
+			"/clement-street/*"
 		]
 	},
 	"d1_databases": [

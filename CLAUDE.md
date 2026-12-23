@@ -107,6 +107,20 @@ alt: A 5.6-mile loop from the Lehigh River bridge up the ridge and back.
 - The site has no ClientRouter, so `trip-runtime.ts` initialises on load as
   well as on `astro:page-load`.
 
+## Clement Street card (access codes)
+
+`/clement-street/` is a private Christmas card, served only to someone with an access
+code. `src/worker.ts` sends every request under it to `src/utils/clement.ts`, which checks
+the code (typed, or in a `?code=` link, then kept in a cookie) on every request, music
+included. Ken makes and switches off codes at `/clement-street/codes`, using the
+organizer sign-in below. D1 tables are in migration `0005`; only hashes of codes are stored.
+
+This repo is public, so the card is committed **only encrypted**
+(`public/clement-street/*.bin`, from `tools/clement/encrypt.mjs`). The key is the
+`file_key` row of `clement_settings` in D1. Never commit the key, a code, the photographs
+or the unencrypted card. The page is not in the sitemap or any listing; keep it that way
+until Ken says it can be public.
+
 ## Oregon trip page with discussion and voting
 
 `public/trips/oregon-2027/` is a standalone static page (map, calendar, open

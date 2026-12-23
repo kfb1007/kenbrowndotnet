@@ -118,8 +118,8 @@ organizer sign-in below. D1 tables are in migration `0005`; only hashes of codes
 This repo is public, so the card is committed **only encrypted**
 (`public/clement-street/*.bin`, from `tools/clement/encrypt.mjs`). The key is the
 `file_key` row of `clement_settings` in D1. Never commit the key, a code, the photographs
-or the unencrypted card. The page is not in the sitemap or any listing; keep it that way
-until Ken says it can be public.
+or the unencrypted card. The page is linked only from `/invite-only/`, with no
+family details; keep it out of the sitemap until Ken says it can be public.
 
 ## Oregon trip page with discussion and voting
 

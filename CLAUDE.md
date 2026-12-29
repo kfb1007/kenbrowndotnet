@@ -116,6 +116,13 @@ is named after the `#`, so it never reaches the server; don't add analytics to
 this page. `open.js` can only build `obsidian://open`. Ken's Morning Brief email
 links here, so keep the address and format.
 
+## Morning Brief email (`/api/brief`)
+
+`src/pages/api/brief.ts` sends Ken's Morning Brief through Resend with its links unchanged.
+It answers 404 until the `BRIEF_MAIL` Worker secret exists (JSON with `key`, `to` and
+`replyTo`), and needs the two mail secrets below. The recipient comes only from the
+secret; never take it from the request, and never commit an address or the key.
+
 ## Clement Street card (access codes)
 
 `/clement-street/` is a private Christmas card, served only to someone with an access

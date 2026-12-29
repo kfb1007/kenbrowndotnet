@@ -120,7 +120,7 @@ links here, so keep the address and format.
 
 `src/pages/api/brief.ts` sends Ken's Morning Brief through Resend with its links unchanged.
 It answers 404 until the `BRIEF_MAIL` Worker secret exists (JSON with `key`, `to` and
-`replyTo`), and needs the two mail secrets below. The recipient comes only from the
+`replyTo`), and needs `RESEND_API_KEY`. It sends as `Morning Brief <brief@kenbrown.net>`. The recipient comes only from the
 secret; never take it from the request, and never commit an address or the key.
 
 ## Clement Street card (access codes)

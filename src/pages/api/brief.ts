@@ -4,11 +4,13 @@
 // The recipient comes only from that secret, never from the request.
 import type { APIRoute } from "astro";
 import { env } from "cloudflare:workers";
-import { validEmail, mailOn, type MailEnv } from "../../utils/trip-mail";
+import { validEmail, type MailEnv } from "../../utils/trip-mail";
 import { sha256hex } from "../../utils/trip-auth";
 
 export const prerender = false;
 
+// Its own sender name; MAIL_FROM is the Oregon trip's. Any address on this domain works in Resend.
+const FROM = "Morning Brief <brief@kenbrown.net>";
 const MAX = 300_000;
 const json = (body: unknown, status = 200) =>
 	new Response(JSON.stringify(body), {
@@ -37,7 +39,7 @@ export const POST: APIRoute = async ({ request }) => {
 	const given = (request.headers.get("authorization") ?? "").replace(/^Bearer /, "");
 	// Compare hashes, so timing says nothing about the key.
 	if ((await sha256hex(given)) !== (await sha256hex(c.key))) return fail(401, "Not allowed.");
-	if (!mailOn(e)) return fail(503, "RESEND_API_KEY and MAIL_FROM are not set.");
+	if (!e.RESEND_API_KEY) return fail(503, "RESEND_API_KEY is not set.");
 
 	if (Number(request.headers.get("content-length") ?? 0) > MAX) return fail(413, "Too large.");
 	const raw = await request.text();
@@ -62,7 +64,7 @@ export const POST: APIRoute = async ({ request }) => {
 				// The same email sent twice within a day is delivered once.
 				"idempotency-key": `brief-${await sha256hex(raw)}`,
 			},
-			body: JSON.stringify({ from: e.MAIL_FROM, to: [c.to], reply_to: c.replyTo, subject, html, text }),
+			body: JSON.stringify({ from: FROM, to: [c.to], reply_to: c.replyTo, subject, html, text }),
 		});
 		if (!r.ok) {
 			console.error("brief mail failed", r.status);

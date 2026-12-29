@@ -24,6 +24,7 @@ export function renderTrip({ src, label, caption, style }: TripProps): string {
 		`<p class="trip-fallback" data-trip-fallback>${esc(label)}</p>` +
 		`<div class="trip-pop" data-trip-pop hidden></div>` +
 		`</div>` +
+		`<div class="trip-profile" data-trip-profile hidden></div>` +
 		`<div class="trip-controls" data-trip-controls hidden>` +
 		`<button type="button" class="trip-play" data-trip-play>Play</button>` +
 		`<input type="range" class="trip-scrub" data-trip-scrub min="0" max="1000" value="1000" aria-label="Position along the route">` +

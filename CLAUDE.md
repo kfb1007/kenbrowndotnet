@@ -107,6 +107,20 @@ alt: A 5.6-mile loop from the Lehigh River bridge up the ridge and back.
 - The site has no ClientRouter, so `trip-runtime.ts` initialises on load as
   well as on `astro:page-load`.
 
+## Motion (Anime.js)
+
+`animejs` is pinned to an exact version. Import it only through `src/utils/motion.ts`, which
+re-exports the few parts in use so the shared script stays small. It is used in three places:
+
+- `src/components/trip/trip-profile.ts`: elevation profile under a ```` ```trip ```` map, for
+  `kind: "track"` data only. The walk itself is still `trip-runtime.ts`.
+- `TripCard.astro` with `trip/card-trails.ts`: draws the route over the card photo. The outline is
+  built from `public/trips/<slug>/trip.json`, so the post's slug must match that folder. The
+  library loads when the first card draws, not with the page.
+- `src/components/stretch/timer-ring.ts`: the timer ring and breathing guide on `/stretch/`.
+
+Anime.js does not honour reduced motion by itself: check `calm()` before animating.
+
 ## Obsidian links (`/open/`)
 
 `public/open/` is a small static page that opens a note in the Obsidian app, for

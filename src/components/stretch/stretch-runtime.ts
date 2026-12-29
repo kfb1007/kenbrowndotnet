@@ -1,9 +1,12 @@
-export {};
+import { createRing } from './timer-ring';
 
 // Guided timer, version switch and photo viewer for /stretch/.
 // Ported from stretch.kenbrown.net. Step `r` values index the table rows.
 
 const GET_SET = 8;
+// Table rows held still, which get the breathing guide. Cat-cow and thread the
+// needle are counted in reps with their own pace.
+const HOLDS = [0, 3, 4, 5, 6, 7];
 
 interface Step { r: number; n: string; s: number; h: string }
 interface Mode { rows: number[]; text: Record<number, string>; caption: string | null; steps: Step[] }
@@ -64,6 +67,7 @@ function init() {
 	const barLabel = $('barLabel');
 	const barSub = $('barSub');
 	const barTime = $('barTime');
+	const ring = createRing($('arc'), $('breath'), $('barCue'));
 	const pauseBtn = $<HTMLButtonElement>('pauseBtn');
 	const skipBtn = $<HTMLButtonElement>('skipBtn');
 	const stopBtn = $<HTMLButtonElement>('stopBtn');
@@ -146,6 +150,7 @@ function init() {
 		row.classList.add('on');
 		const calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 		row.scrollIntoView({ block: 'center', behavior: calm ? 'auto' : 'smooth' });
+		ring.start(it.s, !it.prep && HOLDS.includes(it.step.r));
 		beep(it.prep ? 520 : 760, 0.18);
 		render();
 	}
@@ -158,6 +163,7 @@ function init() {
 			begin(idx + 1);
 			return;
 		}
+		ring.sync(queue[idx].s - remain);
 		if (remain <= 3) beep(620, 0.08);
 		render();
 	}
@@ -194,6 +200,7 @@ function init() {
 		running = false;
 		window.clearInterval(timerId);
 		release();
+		ring.stop();
 		clearHighlight();
 		btnAfter.disabled = btnBefore.disabled = startBtn.disabled = false;
 	}
@@ -220,6 +227,8 @@ function init() {
 	pauseBtn.addEventListener('click', () => {
 		paused = !paused;
 		pauseBtn.textContent = paused ? 'Resume' : 'Pause';
+		if (paused) ring.pause();
+		else ring.resume();
 	});
 	skipBtn.addEventListener('click', () => running && begin(idx + 1));
 	stopBtn.addEventListener('click', closeBar);

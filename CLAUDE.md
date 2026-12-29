@@ -107,6 +107,15 @@ alt: A 5.6-mile loop from the Lehigh River bridge up the ridge and back.
 - The site has no ClientRouter, so `trip-runtime.ts` initialises on load as
   well as on `astro:page-load`.
 
+## Obsidian links (`/open/`)
+
+`public/open/` is a small static page that opens a note in the Obsidian app, for
+emails, where `obsidian://` links get stripped:
+`https://kenbrown.net/open/#vault=<vault>&file=<path, percent-encoded>`. The note
+is named after the `#`, so it never reaches the server; don't add analytics to
+this page. `open.js` can only build `obsidian://open`. Ken's Morning Brief email
+links here, so keep the address and format.
+
 ## Clement Street card (access codes)
 
 `/clement-street/` is a private Christmas card, served only to someone with an access

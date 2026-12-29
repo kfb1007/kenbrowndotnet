@@ -1,6 +1,7 @@
 ---
 import type { CollectionEntry } from 'astro:content';
 import FormattedDate from './FormattedDate.astro';
+import { trailPath } from './trip/trail-path';
 
 interface Props {
 	trip: CollectionEntry<'trips'>;
@@ -8,11 +9,12 @@ interface Props {
 
 const { trip } = Astro.props;
 const { data, id } = trip;
+const trail = data.heroImage ? trailPath(id) : null;
 ---
 
 <a href={`/trips/${id}/`} class="group block">
 	{data.heroImage ? (
-		<div class="overflow-hidden rounded-lg border border-line">
+		<div class="relative overflow-hidden rounded-lg border border-line">
 			<img
 				src={data.heroImage}
 				alt={data.title}
@@ -20,6 +22,11 @@ const { data, id } = trip;
 				
 				class="aspect-[3/2] w-full object-cover transition-transform duration-300 group-hover:scale-[1.02]"
 			/>
+			{trail && (
+				<svg class="trail" viewBox={trail.viewBox} aria-hidden="true" data-trail>
+					<path d={trail.d} />
+				</svg>
+			)}
 		</div>
 	) : (
 		<div class="flex aspect-[3/2] items-center justify-center rounded-lg border border-line bg-wash">
@@ -36,3 +43,15 @@ const { data, id } = trip;
 		{data.location}{data.country && `, ${data.country}`} · <FormattedDate date={data.pubDate} />
 	</p>
 </a>
+
+<style>
+	/* The dark ground is the SVG's own background, so the pair fades as one. */
+	.trail { position: absolute; inset: 0; width: 100%; height: 100%; padding: 12%; background: rgb(28 25 23 / 0.4); opacity: 0; transition: opacity 0.35s; pointer-events: none; }
+	.trail.is-lit { opacity: 1; }
+	.trail path { fill: none; stroke: var(--color-paper); stroke-width: 5; stroke-linecap: round; stroke-linejoin: round; }
+	@media (prefers-reduced-motion: reduce) { .trail { transition: none; } }
+</style>
+
+<script>
+	import './trip/card-trails';
+</script>

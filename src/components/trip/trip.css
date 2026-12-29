@@ -57,6 +57,20 @@
 	.trip-pop img, .trip-pop video { max-height: 150px; }
 }
 
+/* elevation profile (trip-profile.ts), only for recorded tracks */
+.trip-profile { margin-top: 12px; }
+.trip-profile[hidden] { display: none; }
+.trip-profile svg { display: block; width: 100%; cursor: crosshair; touch-action: pan-y; }
+.trip-profile text { font-family: var(--font-sans); font-size: 13px; fill: var(--color-soft, #5f5a52); }
+.trip-profile path { fill: none; stroke: var(--trip-ox); stroke-linejoin: round; stroke-linecap: round; }
+.trip-profile .grid { stroke: var(--color-line, #ddd6c8); }
+.trip-profile .rest { stroke-width: 2; stroke-opacity: 0.3; }
+.trip-profile .done { stroke-width: 3; }
+.trip-profile .area { fill: var(--trip-ox); fill-opacity: 0.12; stroke: none; }
+.trip-profile .pin { fill: #fff; stroke: var(--trip-ox); stroke-width: 2; }
+.trip-profile .cursor { stroke: var(--color-ink, #1c1917); }
+.trip-profile .dot { fill: var(--color-ink, #1c1917); stroke: var(--color-paper, #f7f4ee); stroke-width: 2.5; }
+
 /* controls */
 .trip-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-top: 10px; }
 .trip-play {

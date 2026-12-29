@@ -80,11 +80,19 @@ const description = 'Before- and after-hike back and hip stretches with a guided
 		</dialog>
 
 		<div class="bar" id="bar" hidden role="status" aria-live="polite">
+			<div class="timer-ring" aria-live="off">
+				<svg viewBox="0 0 120 120" aria-hidden="true">
+					<circle class="breath" id="breath" cx="60" cy="60" r="40" />
+					<circle class="track" cx="60" cy="60" r="55" />
+					<circle class="arc" id="arc" cx="60" cy="60" r="55" pathLength="1" transform="rotate(-90 60 60)" />
+				</svg>
+				<div class="bar-time" id="barTime">0:00</div>
+				<div class="bar-cue" id="barCue" aria-hidden="true"></div>
+			</div>
 			<div class="bar-main">
 				<div class="bar-label" id="barLabel"></div>
 				<div class="bar-sub" id="barSub"></div>
 			</div>
-			<div class="bar-time" id="barTime">0:00</div>
 			<div class="bar-btns">
 				<button type="button" id="pauseBtn">Pause</button>
 				<button type="button" id="skipBtn">Skip</button>
@@ -100,7 +108,7 @@ const description = 'Before- and after-hike back and hip stretches with a guided
 </html>
 
 <style>
-	:global(body.stretch-running) { padding-bottom: 7rem; }
+	:global(body.stretch-running) { padding-bottom: 14rem; }
 
 	.seg { display: inline-flex; overflow: hidden; border: 1px solid var(--color-line); border-radius: var(--radius-md); background: var(--color-wash); }
 	.seg button { min-height: 44px; padding: 0 1.1rem; font-weight: 600; color: var(--color-soft); cursor: pointer; }
@@ -144,7 +152,16 @@ const description = 'Before- and after-hike back and hip stretches with a guided
 	.bar-main { flex: 1; min-width: 0; }
 	.bar-label { font-family: var(--font-serif); font-size: 1.2rem; font-weight: 600; line-height: 1.2; }
 	.bar-sub { font-size: 0.9rem; opacity: 0.85; }
-	.bar-time { font-family: var(--font-mono); font-size: 2rem; line-height: 1; font-variant-numeric: tabular-nums; }
+	.timer-ring { position: relative; flex: none; display: grid; align-content: center; justify-items: center; width: 8.5rem; height: 8.5rem; }
+	.timer-ring svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+	.timer-ring circle { fill: none; stroke-width: 6; }
+	.timer-ring .breath { fill: var(--color-accent); }
+	.timer-ring .track { stroke: rgb(247 244 238 / 0.22); }
+	.timer-ring .arc { stroke: var(--color-paper); stroke-dasharray: 1; }
+	.bar-time, .bar-cue { position: relative; }
+	.bar-time { font-family: var(--font-serif); font-size: 2.25rem; font-weight: 600; line-height: 1; font-variant-numeric: tabular-nums; }
+	.bar-cue { font-size: 0.875rem; line-height: 1.3; }
+	.bar-cue:empty { display: none; }
 	.bar-btns { display: flex; gap: 0.5rem; }
 	.bar-btns button { min-height: 44px; padding: 0 0.9rem; border: 1px solid rgb(247 244 238 / 0.6); border-radius: var(--radius-md); font-weight: 600; cursor: pointer; }
 	.bar-btns button[hidden] { display: none; }
@@ -154,5 +171,8 @@ const description = 'Before- and after-hike back and hip stretches with a guided
 		.pic { width: 120px; }
 		.routine td, .routine th { padding-inline: 0.6rem; }
 		.bar { flex-wrap: wrap; }
+		.bar-btns { width: 100%; }
+		.bar-btns button { flex: 1; }
+		.timer-ring { width: 7.5rem; height: 7.5rem; }
 	}
 </style>

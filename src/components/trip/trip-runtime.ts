@@ -6,6 +6,7 @@
  * At rest the whole route shows. Play walks it: the line draws, the marker
  * moves, and each photo, Live Photo clip or video pops up where it was taken.
  * The slider scrubs; clicking a stop jumps to it. Reduced motion skips the walk.
+ * Recorded tracks also get an elevation profile (trip-profile.ts) that follows along.
  */
 interface Stop {
 	idx: number; lat: number; lon: number;
@@ -101,12 +102,24 @@ async function setup(fig: HTMLElement) {
 		return parts.join(' · ');
 	};
 
+	// Recorded tracks only: a list of stops has no elevation worth plotting.
+	let profile: ReturnType<typeof import('./trip-profile').createProfile> | undefined;
+	const profileBox = fig.querySelector<HTMLElement>('[data-trip-profile]');
+	if (profileBox && trip.kind === 'track' && trip.elev_ft?.length === N && trip.dist_mi?.length === N) {
+		// The map still works if this extra can't load.
+		import('./trip-profile').then(({ createProfile }) => {
+			profile = createProfile(profileBox, { mi: trip.dist_mi, ft: trip.elev_ft, stops }, seek);
+			profile.update(Math.floor(prog));
+		}).catch((err) => console.error('trip profile', err));
+	}
+
 	let shown = -2;
 	function showPop(j: number) {
 		if (j === shown) return;
 		shown = j;
 		pop.querySelector('video')?.pause();
 		if (j < 0) { pop.hidden = true; pop.innerHTML = ''; return; }
+		profile?.pop(j);
 		const s = stops[j];
 		let media = '';
 		if (s.kind === 'live' || s.kind === 'video') {
@@ -133,6 +146,7 @@ async function setup(fig: HTMLElement) {
 		pins.forEach((m, j) => m.setOpacity(stops[j].idx <= i ? 1 : 0.35));
 		[...list.children].forEach((li, j) => li.classList.toggle('is-ahead', stops[j].idx > i));
 		readout.textContent = read(i);
+		profile?.update(i);
 		scrub.value = String(Math.round((prog / (N - 1)) * 1000));
 		if (popAt !== undefined) showPop(popAt);
 		else {
@@ -168,7 +182,9 @@ async function setup(fig: HTMLElement) {
 		playing = true; playBtn.textContent = 'Pause'; last = 0; hold = 0;
 		requestAnimationFrame(tick);
 	});
-	scrub.addEventListener('input', () => { pause(); playing = true; setProg((Number(scrub.value) / 1000) * (N - 1)); playing = false; });
+	// `playing` is on for one update so the nearest stop's photo shows.
+	function seek(p: number) { pause(); playing = true; setProg(p); playing = false; }
+	scrub.addEventListener('input', () => seek((Number(scrub.value) / 1000) * (N - 1)));
 	setProg(N - 1);
 }
 

@@ -1,7 +1,7 @@
 ---
 title: The Pennies Scrapbook
 description: "A World War II family scrapbook. Bud Penny crossed the Pacific on the USS Callaway, and Eileen Johnson trained in radio and joined the Coast Guard's SPARS."
-pubDate: 2026-12-29T20:30:00.000-05:00
+pubDate: 2026-12-29T12:00:00.000-05:00
 heroImage: /images/pennies-scrapbook.webp
 referenceUrl: https://scrapbook.kenbrown.net/
 linkLabel: Open the scrapbook

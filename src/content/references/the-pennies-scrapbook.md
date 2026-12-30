@@ -1,6 +1,6 @@
 ---
 title: The Pennies Scrapbook
-description: "A World War II family scrapbook. Bud Penny crossed the Pacific on the USS Callaway, and Eileen Johnson trained in radio and joined the Coast Guard's SPARS."
+description: "My grandparents' World War II scrapbook. Bud Penny crossed the Pacific on the USS Callaway, and Eileen Johnson trained in radio and joined the Coast Guard's SPARS."
 pubDate: 2026-12-29T12:00:00.000-05:00
 heroImage: /images/pennies-scrapbook.webp
 referenceUrl: https://scrapbook.kenbrown.net/
@@ -14,7 +14,7 @@ tags:
 
 ## What's in it
 
-The scrapbook has four albums of photographs, clippings and keepsakes.
+Bud and Eileen were my grandparents. Their scrapbook has four albums of photographs, clippings and keepsakes.
 
 - [Joining the SPARS](https://scrapbook.kenbrown.net/albums/spars) follows Eileen through Navy radio school in Madison, Wisconsin, to the day in January 1943 when she joined the Coast Guard's women's reserve.
 - [The Wedding](https://scrapbook.kenbrown.net/albums/wedding) has photographs from January 1946, when she and Bud married in San Francisco.

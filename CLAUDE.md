@@ -46,7 +46,8 @@ HSTS is one year with `includeSubDomains`, no `preload`, matching
 kenbrownsecurity.com. The zone's own HSTS setting replaces the `_headers` value
 when enabled, so keep the two identical.
 
-`public/.assetsignore` must not list `_headers` or `_redirects`.
+`public/.assetsignore` must not list `_headers` or `_redirects`. `public/_redirects`
+forwards pages that moved to a new address.
 
 ## Load-bearing settings in `astro.config.mjs`
 
